@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carbon Copy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a typing pool. Documents are typed sheets; under each sheet sits a
+   carbon. Lift the top sheet and only the copied words have pressed through. */
+:root {
+  --paper: #ffffff;
+  --desk: #f5f5f7;
+  --ink: #16161b;
+  --type: #24242b;
+  --mute: #80808a;
+  --hair: #e6e6ec;
+  --carbon: #2b31a6;
+  --carbon-soft: #e9eafb;
+  --red: #d8323c;
+  --serif: "Instrument Serif", Georgia, serif;
+  --typew: "Courier Prime", "Courier New", monospace;
+  --ui: "Schibsted Grotesk", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font: 400 16px/1.6 var(--ui); }
+a { color: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--carbon); outline-offset: 3px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+header.top .wrap { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; padding-top: 24px; }
+.brand { text-decoration: none; display: flex; align-items: baseline; gap: 8px; padding-bottom: 12px; }
+.brand b { font: 400 30px/1 var(--serif); letter-spacing: -.01em; }
+.brand i { font: 400 13px var(--typew); color: var(--carbon); font-style: normal; }
+nav.tabs-nav { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-end; }
+nav.tabs-nav a { font: 600 13px var(--ui); text-decoration: none; padding: 9px 16px 10px; border: 1px solid var(--hair); border-bottom: 0; border-radius: 10px 10px 0 0; background: var(--desk); color: var(--mute); position: relative; top: 1px; transition: padding .15s; }
+nav.tabs-nav a:hover { color: var(--ink); padding-bottom: 13px; }
+nav.tabs-nav a.active { background: #fff; color: var(--ink); border-color: var(--ink); padding-bottom: 14px; z-index: 1; }
+.rule { border-top: 1px solid var(--ink); }
+h1, h2, h3 { margin: 0; text-wrap: balance; font-weight: 400; }
+h1 { font: 400 clamp(50px, 7.6vw, 108px)/0.95 var(--serif); letter-spacing: -.025em; }
+h1 em, h2 em { color: var(--carbon); }
+h2 { font: 400 clamp(32px, 3.8vw, 48px)/1 var(--serif); letter-spacing: -.015em; }
+h3 { font: 700 17px/1.3 var(--ui); }
+p { margin: 0; }
+.tw { font-family: var(--typew); }
+.label { font: 700 11px var(--ui); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+.mute { color: var(--mute); }
+.lead { font-size: 19px; max-width: 48ch; color: #3d3d46; }
+.carbon { color: var(--carbon); }
+section[data-page] { padding-block: 48px 120px; display: grid; gap: 70px; }
+section[data-page] > * { min-width: 0; }
+.btn { font: 600 15px var(--ui); padding: 13px 22px; border-radius: 6px; border: 1px solid var(--ink); background: var(--ink); color: #fff; text-decoration: none; display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
+.btn.alt { background: #fff; color: var(--ink); }
+.btn.carb { background: var(--carbon); border-color: var(--carbon); }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+/* sheets */
+.sheet { background: #fff; border: 1px solid var(--hair); box-shadow: 0 1px 0 var(--hair), 0 18px 40px -24px rgba(20,20,40,.35); padding: 34px 36px; font: 400 15.5px/1.85 var(--typew); color: var(--type); position: relative; }
+.sheet .hd { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font: 700 12px var(--typew); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); border-bottom: 1px dashed var(--hair); padding-bottom: 10px; margin-bottom: 14px; }
+.sheet.carbonized { color: #d4d4dc; background: #fbfbfe; }
+.sheet.carbonized .cp { color: var(--carbon); text-shadow: 0 0 .6px var(--carbon); }
+.sheet.carbonized .hl, .sheet .hl { background: var(--carbon); color: #fff; }
+.sheet .cp-top { background: linear-gradient(transparent 62%, var(--carbon-soft) 62%); }
+
+/* home stack */
+.hero { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 50px; align-items: center; }
+.stack { position: relative; display: grid; padding: 20px 10px 40px; }
+.stack > .sheet { grid-area: 1 / 1; }
+.stack .s3 { transform: rotate(3.5deg) translate(18px, 14px); }
+.stack .s2 { transform: rotate(2.5deg) translate(46px, 54px); }
+.stack .s1 { transform: translate(-5%, -24px) rotate(-4deg); }
+.hero > div:first-child { position: relative; z-index: 2; }
+@media (prefers-reduced-motion: no-preference) {
+  .anim .stack .s1 { animation: liftoff 3.4s cubic-bezier(.6,0,.2,1) .6s both; }
+  @keyframes liftoff { 0% { transform: none; } 30% { transform: none; } 65% { transform: translate(-14%, -60px) rotate(-8deg); } 100% { transform: translate(-5%, -24px) rotate(-4deg); } }
+}
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--ink); }
+.facts > div { padding: 22px 22px 0 0; display: grid; gap: 8px; align-content: start; }
+.facts b { font: 400 64px/0.9 var(--serif); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+
+/* compare */
+.cmp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+.feed { border: 1.5px dashed var(--ink); border-radius: 4px; padding: 30px; display: grid; gap: 14px; justify-items: start; position: relative; overflow: hidden; }
+.feed::after { content: ""; position: absolute; left: 30px; right: 30px; top: 0; height: 10px; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 9px); opacity: .25; }
+.fld { display: grid; gap: 6px; }
+.fld input, .fld textarea { font: 15px var(--typew); border: 0; border-bottom: 1px solid var(--ink); padding: 10px 0; background: transparent; color: var(--ink); }
+.fld textarea { min-height: 110px; resize: vertical; background: repeating-linear-gradient(transparent 0 27px, var(--hair) 27px 28px); line-height: 28px; }
+.pile { display: grid; gap: 0; }
+.pile .sheet { padding: 16px 20px; margin-top: -8px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; font-size: 14px; line-height: 1.5; }
+.pile .sheet:first-child { margin-top: 0; }
+.pile .sheet:nth-child(2) { transform: rotate(-.6deg); } .pile .sheet:nth-child(3) { transform: rotate(.5deg); }
+.pile b { font: 700 15px var(--typew); overflow-wrap: anywhere; }
+.pile button { border: 0; background: none; font: 400 13px var(--typew); color: var(--red); cursor: pointer; text-decoration: underline; }
+
+/* results */
+.memo { border: 1px solid var(--ink); padding: 30px 34px; display: grid; gap: 22px; font-family: var(--typew); position: relative; }
+.memo dl { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: 15px; }
+.memo dt { font-weight: 700; }
+.memo dd { margin: 0; overflow-wrap: anywhere; }
+.memo .score { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 30px; align-items: end; border-top: 1px dashed var(--ink); padding-top: 22px; }
+.memo .score b { font: 400 clamp(90px, 13vw, 170px)/0.8 var(--serif); color: var(--carbon); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.kv { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; font-family: var(--ui); }
+.kv div { border-left: 1px solid var(--hair); padding-left: 14px; }
+.kv dd { margin: 0; font: 400 40px/1 var(--serif); font-variant-numeric: tabular-nums; }
+.pairtabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--ink); }
+.pairtabs button { font: 600 13px var(--ui); padding: 9px 14px; border: 1px solid var(--hair); border-bottom: 0; border-radius: 8px 8px 0 0; background: var(--desk); color: var(--mute); cursor: pointer; position: relative; top: 1px; }
+.pairtabs button.on { background: #fff; color: var(--ink); border-color: var(--ink); }
+.lift-wrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, .5fr); gap: 40px; align-items: start; }
+.lift { display: grid; padding: 18px 0 30px; position: relative; overflow: hidden; padding-top: 40px; }
+.lift > .sheet { grid-area: 1 / 1; }
+.lift .topsheet { transition: transform .08s linear; transform-origin: 0% 100%; z-index: 2; }
+.lift .under { transform: rotate(.6deg) translate(8px, 10px); }
+.ctrl { display: grid; gap: 10px; }
+.ctrl input[type=range] { width: 100%; accent-color: var(--carbon); }
+.side { display: grid; gap: 20px; }
+.measure { display: grid; gap: 4px; border-top: 1px solid var(--ink); padding-top: 10px; }
+.measure b { font: 400 46px/1 var(--serif); font-variant-numeric: tabular-nums; }
+.measure .dots { font: 400 12px var(--typew); color: var(--mute); }
+.typed-table { width: 100%; border-collapse: collapse; font: 400 15px var(--typew); }
+.typed-table th, .typed-table td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px dashed var(--hair); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.typed-table th { font-weight: 700; border-bottom: 1px solid var(--ink); }
+.scroll { overflow-x: auto; }
+.phr { display: grid; gap: 8px; counter-reset: p; }
+.phr div { font: 400 15px var(--typew); padding-left: 38px; position: relative; }
+.phr div::before { counter-increment: p; content: counter(p) "."; position: absolute; left: 0; color: var(--carbon); font-weight: 700; }
+.lvl-high { color: var(--red); } .lvl-moderate { color: #b26b00; } .lvl-low, .lvl-original { color: var(--carbon); }
+
+/* history: index cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 26px; }
+.icard { background: #fff; border: 1px solid var(--hair); box-shadow: 0 14px 30px -22px rgba(20,20,40,.4); padding: 0 0 16px; background-image: repeating-linear-gradient(transparent 0 25px, #e8eefb 25px 26px); background-position: 0 44px; font-family: var(--typew); transition: transform .2s; }
+.icard:nth-child(odd) { transform: rotate(-.8deg); } .icard:nth-child(even) { transform: rotate(.7deg); }
+.icard:hover { transform: rotate(0) translateY(-4px); }
+.icard .h { background: #fff; border-bottom: 2px solid var(--red); padding: 12px 16px 8px; display: flex; justify-content: space-between; font: 700 12px var(--typew); }
+.icard .b { padding: 10px 16px 0; display: grid; gap: 4px; line-height: 26px; }
+.icard .pct { font: 400 44px/1 var(--serif); color: var(--carbon); }
+
+/* method + team */
+.memo-body { font: 400 16px/1.9 var(--typew); max-width: 70ch; display: grid; gap: 16px; }
+.memo-body code { background: var(--carbon-soft); color: var(--carbon); padding: 2px 6px; }
+.thr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--ink); }
+.thr div { padding: 14px 14px 0 0; }
+.thr b { font: 400 40px/1 var(--serif); display: block; }
+.slip { border: 1px solid var(--ink); max-width: 760px; }
+.slip .h { padding: 16px 22px; border-bottom: 1px solid var(--ink); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.slip .h b { font: 400 30px var(--serif); }
+.slip .r { display: grid; grid-template-columns: 50px minmax(0, 1fr) 110px; border-bottom: 1px solid var(--hair); }
+.slip .r:last-child { border-bottom: 0; }
+.slip .r > div { padding: 16px 18px; }
+.slip .r > div + div { border-left: 1px solid var(--hair); }
+.slip .init { font: 400 italic 26px var(--serif); color: var(--carbon); align-self: center; }
+
+footer .wrap { border-top: 1px solid var(--ink); padding-block: 16px 50px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font: 400 13px var(--typew); color: var(--mute); }
+.back { position: fixed; left: max(14px, env(safe-area-inset-left, 0px)); bottom: max(14px, env(safe-area-inset-bottom, 0px)); background: var(--carbon); color: #fff; text-decoration: none; font: 600 12px var(--ui); padding: 9px 14px; border-radius: 6px; z-index: 5; }
+@media (max-width: 900px) {
+  .hero, .cmp, .lift-wrap { grid-template-columns: 1fr; }
+  .facts { grid-template-columns: 1fr; }
+  .kv, .thr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .memo .score { grid-template-columns: 1fr; }
+  .sheet { padding: 24px 20px; }
+  .stack .s3 { transform: rotate(2deg) translate(8px, 10px); }
+  .stack .s2 { transform: rotate(2deg) translate(10px, 40px); }
+}
+@media (max-width: 520px) { .memo { padding: 22px 18px; } .memo dl { grid-template-columns: 1fr; } .slip .r { grid-template-columns: 40px minmax(0, 1fr); } .slip .init { grid-column: 2; } }
+
+/* colour layer: periwinkle desk, white sheets, carbon-blue highlights */
+body { background: #e9ecfc; }
+nav.tabs-nav a { background: #dde1f8; } nav.tabs-nav a.active { background: #fff; }
+.facts { gap: 14px; border-top: 0; } .facts > div { padding: 22px; background: #fff; border-radius: 4px; }
+.facts > div:nth-child(2) { background: #fff3c7; }
+.facts > div:nth-child(3) { background: var(--carbon); color: #fff; } .facts > div:nth-child(3) .label, .facts > div:nth-child(3) .mute { color: #c9cdf7; } .facts > div:nth-child(3) b { color: #fff; }
+.memo, .feed, .slip, .memo-body { background: #fff; }
+.memo-body { padding: 30px 34px; border-left: 6px solid var(--carbon); }
+.memo .score { background: #f3f4ff; margin: 0 -34px -30px; padding: 22px 34px 26px; }
+.kv { gap: 12px; } .kv div { background: #fff; border-left: 0; padding: 14px 16px; border-radius: 4px; }
+.kv div:nth-child(4) { background: #ffd9dc; }
+.scroll { background: #fff; padding: 10px 20px; }
+#ccPhrBox { background: #fff3c7; padding: 26px 30px; box-shadow: 0 14px 30px -22px rgba(20,20,40,.4); transform: rotate(-.4deg); }
+.thr { gap: 12px; border-top: 0; } .thr div { background: #fff; padding: 16px; }
+.thr div:nth-child(1) { background: #ffd9dc; } .thr div:nth-child(2) { background: #fff3c7; } .thr div:nth-child(3) { background: #dfe2fb; }
+.fld input, .fld textarea { background: #fff; padding-left: 10px; }
+.icard:nth-child(3n+2) { background-color: #fffbe8; } .icard:nth-child(3n) { background-color: #f4f5ff; }
+@media (max-width: 520px) { .memo .score { margin: 0 -18px -22px; padding: 18px; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#home"><b>Carbon Copy</b><i>cc: plagiarism</i></a>
+  <nav class="tabs-nav" aria-label="Main">
+    <a href="#home" data-nav="home">Home</a>
+    <a href="#compare" data-nav="compare">Compare</a>
+    <a href="#results" data-nav="results">Results</a>
+    <a href="#history" data-nav="history">History</a>
+    <a href="#method" data-nav="method">How it works</a>
+    <a href="#team" data-nav="team">Team</a>
+  </nav>
+</div><div class="wrap"><div class="rule"></div></div></header>
+
+<main class="wrap">
+  <!-- HOME -->
+  <section data-page="home">
+    <div class="hero">
+      <div style="display:grid;gap:26px">
+        <span class="label">Plagiarism detection · word frequency</span>
+        <h1>Every copy leaves a <em>carbon.</em></h1>
+        <p class="lead">Put two documents on top of each other. Lift the top sheet and only the words that were copied have pressed through.</p>
+        <div class="row"><a class="btn carb" href="#compare">Compare documents</a><a class="btn alt" href="#method">How it works</a></div>
+      </div>
+      <div class="stack" aria-label="Animated stack of typed sheets">
+        <div class="sheet s3" aria-hidden="true"><div class="hd"><span>different.txt</span><span>p. 1</span></div><span id="homeS3"></span></div>
+        <div class="sheet s2 carbonized"><div class="hd"><span>copied.txt · carbon</span><span>74.65%</span></div><span id="homeS2"></span></div>
+        <div class="sheet s1"><div class="hd"><span>original.txt</span><span>p. 1</span></div><span id="homeS1"></span></div>
+      </div>
+    </div>
+    <div class="facts">
+      <div><span class="label">Cosine · frequency</span><b>85.36</b><p class="mute">Same words used about as often.</p></div>
+      <div><span class="label">Jaccard · vocabulary</span><b>66.18</b><p class="mute">Share of distinct words found in both.</p></div>
+      <div><span class="label">Phrase match · order</span><b class="carbon">72.41</b><p class="mute">Covered by runs of four or more words in the same order.</p></div>
+    </div>
+  </section>
+
+  <!-- COMPARE -->
+  <section data-page="compare" hidden>
+    <div style="display:grid;gap:14px"><span class="label">Step 1</span><h1>Feed the <em>sheets</em></h1><p class="lead">Two to ten .txt files, up to 1 MB each.</p></div>
+    <div class="cmp">
+      <div style="display:grid;gap:26px">
+        <div class="feed"><h2>Drop .txt files here</h2><p class="mute">or</p><div class="row"><button class="btn" type="button">Browse files</button><button class="btn alt" type="button">Load sample sheets</button></div></div>
+        <div style="display:grid;gap:14px"><h3>Type or paste a document</h3><div class="fld"><label class="label" for="cc-name">Name</label><input id="cc-name" placeholder="essay.txt"></div><div class="fld"><label class="label" for="cc-text">Text</label><textarea id="cc-text" placeholder="Paste the text here"></textarea></div><div><button class="btn alt" type="button">Add sheet</button></div></div>
+      </div>
+      <div style="display:grid;gap:18px">
+        <div class="row" style="justify-content:space-between"><h3>In the tray · 3 sheets</h3><span class="label">2 to 10</span></div>
+        <div class="pile" id="ccDocs"></div>
+        <div class="row"><a class="btn carb" href="#results">Compare 3 documents</a><button class="btn alt" type="button">Clear tray</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section data-page="results" hidden>
+    <div class="memo">
+      <dl id="ccMemo"></dl>
+      <div class="score"><b id="ccNum"></b><div style="display:grid;gap:14px"><span class="label">Overall similarity, highest pair</span><div class="row"><button class="btn" type="button">Report .txt</button><button class="btn alt" type="button">Table .csv</button></div></div></div>
+    </div>
+    <dl class="kv" id="ccKv" style="margin:0"></dl>
+    <div style="display:grid;gap:24px">
+      <h2>Lift the <em>top sheet</em></h2>
+      <div class="pairtabs" id="ccTabs"></div>
+      <div class="lift-wrap">
+        <div style="display:grid;gap:14px">
+          <div class="ctrl"><label class="label" for="ccLift">Drag to lift</label><input type="range" id="ccLift" min="0" max="100" value="55"></div>
+          <div class="lift" id="ccLiftBox"></div>
+        </div>
+        <div class="side" id="ccSide"></div>
+      </div>
+    </div>
+    <div style="display:grid;gap:16px" id="ccPhrBox"><h2 id="ccPhrTitle"></h2><div class="phr" id="ccPhr"></div></div>
+    <div style="display:grid;gap:16px"><h2>Every <em>pair</em></h2><div class="scroll"><table class="typed-table" id="ccMx"></table></div></div>
+    <div style="display:grid;gap:16px"><h2>Most typed <em>words</em></h2><div class="scroll"><table class="typed-table" id="ccWords"></table></div></div>
+  </section>
+
+  <!-- HISTORY -->
+  <section data-page="history" hidden>
+    <div style="display:grid;gap:14px"><span class="label">reports/history.csv</span><h1>The <em>file drawer</em></h1><p class="lead">One index card per comparison, newest first.</p></div>
+    <div class="cards" id="ccHist"></div>
+  </section>
+
+  <!-- METHOD -->
+  <section data-page="method" hidden>
+    <div style="display:grid;gap:14px"><span class="label">Memo</span><h1>How the <em>copy</em> is measured</h1></div>
+    <div class="memo-body">
+      <p><b>1. Clean the sheet.</b> Every document is lower-cased. Punctuation becomes spaces. Stop words such as "the", "is" and "and" are skipped when counting.</p>
+      <p><b>2. Cosine similarity.</b> Each document is a list of word counts. Cosine compares the two lists as vectors: <code>(A·B) / (|A|×|B|)</code>. Same words used about as often gives a high score.</p>
+      <p><b>3. Jaccard similarity.</b> Only asks which words appear: <code>|A∩B| / |A∪B|</code>, worked out with HashSet retainAll and addAll.</p>
+      <p><b>4. Phrase match.</b> Every run of four words is an n-gram. Words inside a shared n-gram are the ones that press through to the carbon: <code>covered / total</code>.</p>
+      <p><b>5. Verdict.</b> The overall score is the average of the three.</p>
+    </div>
+    <div class="thr"><div><b class="lvl-high">60%+</b>High plagiarism</div><div><b class="lvl-moderate">35%+</b>Moderate</div><div><b class="carbon">15%+</b>Low similarity</div><div><b class="mute">&lt;15%</b>Original</div></div>
+  </section>
+
+  <!-- TEAM -->
+  <section data-page="team" hidden>
+    <div style="display:grid;gap:14px"><span class="label">Routing slip</span><h1>Who <em>typed</em> what</h1></div>
+    <div class="slip">
+      <div class="h"><b>Project routing slip</b><span class="tw mute">Java Programming · CA-4</span></div>
+      <div class="r"><div class="tw"><b>1</b></div><div><h3>Member 1</h3><p class="mute">Reading and normalizing. OOP, static block, Strings, custom exception, thread pool.</p></div><div class="init">M.1</div></div>
+      <div class="r"><div class="tw"><b>2</b></div><div><h3>Member 2</h3><p class="mute">Frequencies and phrases. HashMap, TreeMap, sets, Comparator, n-gram matching.</p></div><div class="init">M.2</div></div>
+      <div class="r"><div class="tw"><b>3</b></div><div><h3>Member 3</h3><p class="mute">Similarity and reports. Cosine, Jaccard, Stream API, file and CSV output.</p></div><div class="init">M.3</div></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><span>Plagiarism Detection Using Word Frequency</span><span>Java backend · typed with care</span></div></footer>
+<a class="back" href="index.html">← All templates</a>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  var S = SAMPLE, $ = function (id) { return document.getElementById(id); };
+  var top = S.results[0];
+  var trim = function (t, n) { var w = t.split(/\s+/); return w.length > n ? w.slice(0, n).join(" ") + " …" : t; };
+
+  $("homeS1").innerHTML = tokenHtml(trim(docByName(top.documentA).text, 62), []);
+  $("homeS2").innerHTML = tokenHtml(trim(docByName(top.documentB).text, 62), top.commonPhrases);
+  $("homeS3").textContent = trim(docByName("different.txt").text, 62);
+
+  $("ccDocs").innerHTML = S.documents.map(function (d, i) {
+    return '<div class="sheet"><div><b>' + escHtml(d.name) + '</b><br><span class="mute">' + d.totalWords + " words · " + d.uniqueKeywords + ' keywords</span></div><button type="button">remove</button></div>';
+  }).join("");
+
+  $("ccMemo").innerHTML = "<dt>TO:</dt><dd>The examiner</dd><dt>FROM:</dt><dd>Java plagiarism checker</dd><dt>RE:</dt><dd>" + escHtml(top.documentA) + " vs " + escHtml(top.documentB) + '</dd><dt>FINDING:</dt><dd class="lvl-' + verdictLevel(top.overall) + '"><b>' + escHtml(top.verdict.toUpperCase()) + "</b></dd><dt>REPORT:</dt><dd>" + escHtml(S.reportName) + "</dd>";
+  $("ccNum").textContent = top.overall.toFixed(2) + "%";
+  $("ccKv").innerHTML = [["Documents", S.documents.length], ["Pairs", S.summary.pairs], ["Average", S.summary.average.toFixed(2) + "%"], ["Flagged", S.summary.flagged]]
+    .map(function (k) { return '<div><dt class="label">' + k[0] + "</dt><dd>" + k[1] + "</dd></div>"; }).join("");
+
+  function applyLift() {
+    var v = +$("ccLift").value / 100, t = $("ccLiftBox").querySelector(".topsheet");
+    if (t) t.style.transform = "translate(" + (-v * 46) + "%, " + (-v * 30) + "px) rotate(" + (-v * 8) + "deg)";
+  }
+  function showPair(i) {
+    var r = S.results[i];
+    document.querySelectorAll("#ccTabs button").forEach(function (b, k) { b.classList.toggle("on", k === i); });
+    $("ccLiftBox").innerHTML =
+      '<div class="sheet under carbonized"><div class="hd"><span>' + escHtml(r.documentB) + ' · carbon</span><span>only copied words show</span></div>' + tokenHtml(docByName(r.documentB).text, r.commonPhrases) + "</div>" +
+      '<div class="sheet topsheet"><div class="hd"><span>' + escHtml(r.documentA) + '</span><span>top sheet</span></div>' + tokenHtml(docByName(r.documentA).text, r.commonPhrases).replace(/class="w cp"/g, 'class="w cp-top"') + "</div>";
+    applyLift();
+    var m = function (l, v, cls) { return '<div class="measure"><span class="label">' + l + '</span><b class="' + (cls || "") + '">' + v.toFixed(2) + '</b><span class="dots">per cent ...........</span></div>'; };
+    $("ccSide").innerHTML = m("Cosine", r.cosine) + m("Jaccard", r.jaccard) + m("Phrase match", r.phraseMatch, "carbon") + m("Overall · " + shortVerdict(r.verdict), r.overall, "lvl-" + verdictLevel(r.overall));
+    $("ccPhrTitle").innerHTML = r.commonPhrases.length ? r.commonPhrases.length + " phrases <em>pressed through</em>" : "Nothing <em>pressed through</em>";
+    $("ccPhr").innerHTML = r.commonPhrases.length ? r.commonPhrases.map(function (p) { return "<div>" + escHtml(p) + "</div>"; }).join("") : '<p class="tw mute">No run of four or more words appears in both documents.</p>';
+  }
+  $("ccTabs").innerHTML = S.results.map(function (r) { return '<button type="button">' + escHtml(r.documentA) + " / " + escHtml(r.documentB) + "</button>"; }).join("");
+  document.querySelectorAll("#ccTabs button").forEach(function (b, i) { b.addEventListener("click", function () { showPair(i); }); });
+  $("ccLift").addEventListener("input", applyLift);
+  showPair(0);
+
+  var names = S.documents.map(function (d) { return d.name; });
+  $("ccMx").innerHTML = "<tr><th></th>" + names.map(function (n) { return "<th>" + escHtml(n) + "</th>"; }).join("") + "</tr>" + S.matrix.map(function (row, i) {
+    return "<tr><th>" + escHtml(names[i]) + "</th>" + row.map(function (v, j) { return i === j ? '<td class="mute">----</td>' : '<td class="lvl-' + verdictLevel(v) + '">' + v.toFixed(2) + "%</td>"; }).join("") + "</tr>";
+  }).join("");
+  var rows = []; for (var k = 0; k < 6; k++) rows.push(k);
+  $("ccWords").innerHTML = "<tr>" + S.documents.map(function (d) { return "<th>" + escHtml(d.name) + "</th>"; }).join("") + "</tr>" + rows.map(function (k) {
+    return "<tr>" + S.documents.map(function (d) { var w = d.topWords[k]; return "<td>" + (w ? escHtml(w.word) + " ........ " + w.count : "") + "</td>"; }).join("") + "</tr>";
+  }).join("");
+
+  $("ccHist").innerHTML = S.history.map(function (h) {
+    var v = parseFloat(h.highestSimilarity);
+    return '<div class="icard"><div class="h"><span>' + escHtml(h.date) + "</span><span>" + h.documentCount + ' docs</span></div><div class="b"><span class="pct">' + v.toFixed(2) + '%</span><span style="overflow-wrap:anywhere">' + escHtml(h.mostSimilarPair) + '</span><span class="lvl-' + verdictLevel(v) + '">' + escHtml(h.verdict) + "</span></div></div>";
+  }).join("");
+
+  startRouter("home");
+})();
+</script>
+</body>
+</html>

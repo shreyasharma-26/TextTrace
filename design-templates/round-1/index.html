@@ -1,0 +1,118 @@
+<title>Plagiarism Checker Redesigns</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a contact sheet. One wide row per template with a live, scaled
+   preview on the left and the spec on the right. */
+:root {
+  --bg: #f4f5f7;
+  --card: #ffffff;
+  --fg: #16181d;
+  --mute: #5f6672;
+  --line: #e0e3e8;
+  --accent: #3b4cca;
+  --display: "Space Grotesk", system-ui, sans-serif;
+  --body: "Inter", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #101216; --card: #181b21; --fg: #eceef2; --mute: #9aa1ad; --line: #2a2e36; --accent: #8e9bff; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #101216; --card: #181b21; --fg: #eceef2; --mute: #9aa1ad; --line: #2a2e36; --accent: #8e9bff; color-scheme: dark; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.6 var(--body); }
+.wrap { max-width: 1200px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 80px; display: grid; gap: 28px; }
+h1, h2 { font-family: var(--display); margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(30px, 4.5vw, 46px); line-height: 1.1; letter-spacing: -.02em; }
+h2 { font-size: 24px; }
+p { margin: 0; }
+.intro { display: grid; gap: 12px; max-width: 70ch; }
+.intro p { color: var(--mute); font-size: 16px; }
+.pages { display: flex; flex-wrap: wrap; gap: 6px; }
+.pages span { font: 500 12px var(--body); border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; background: var(--card); }
+.t { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.shot { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-right: 1px solid var(--line); background: var(--bg); max-width: 100%; }
+.shot iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; pointer-events: none; }
+.spec { padding: 24px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+.num { font: 700 13px var(--display); color: var(--accent); letter-spacing: .06em; }
+.spec p { color: var(--mute); }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 14px; }
+dt { color: var(--mute); }
+dd { margin: 0; }
+.sw { display: flex; gap: 4px; }
+.sw i { width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(128,128,128,.35); display: block; }
+.open { justify-self: start; font: 600 14px var(--body); text-decoration: none; background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 8px; }
+.open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.note { font-size: 13px; color: var(--mute); }
+@media (max-width: 820px) { .t { grid-template-columns: 1fr; } .shot { border-right: 0; border-bottom: 1px solid var(--line); } }
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <h1>Five redesigns for the plagiarism checker</h1>
+    <p>Each template is a clickable mockup with the same six pages, filled with real output from the Java backend for the three sample documents. Open one, click through its navigation, and pick the one you want built.</p>
+    <div class="pages"><span>Home</span><span>Compare</span><span>Results</span><span>History</span><span>How it works</span><span>Team</span></div>
+  </header>
+
+  <article class="t">
+    <div class="shot"><iframe src="t1-marking-desk.html#results" title="Marking Desk preview" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="spec">
+      <span class="num">TEMPLATE 1</span><h2>Marking Desk</h2>
+      <p>An exam answer sheet: ruled paper, a red margin line, and an examiner's red-pen stamp for the score. Copied text gets a wavy red underline.</p>
+      <dl><dt>Mood</dt><dd>Academic, friendly, very on-topic</dd><dt>Type</dt><dd>Zilla Slab, Inter, Caveat (handwriting)</dd><dt>Layout</dt><dd>Top navigation, single column</dd><dt>Theme</dt><dd>Light only</dd><dt>Colours</dt><dd class="sw"><i style="background:#fbfcff"></i><i style="background:#1d2d50"></i><i style="background:#c8242f"></i><i style="background:#dce6f5"></i></dd></dl>
+      <a class="open" href="t1-marking-desk.html">Open Marking Desk</a>
+    </div>
+  </article>
+
+  <article class="t">
+    <div class="shot"><iframe src="t2-case-file.html#results" title="Case File preview" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="spec">
+      <span class="num">TEMPLATE 2</span><h2>Case File</h2>
+      <p>A forensic investigation. Documents are exhibits, matches are evidence tagged in amber, and the history page is a case log.</p>
+      <dl><dt>Mood</dt><dd>Serious, dramatic, great for a demo</dd><dt>Type</dt><dd>Barlow Condensed, IBM Plex Sans and Mono</dd><dt>Layout</dt><dd>Sticky tab bar, panels</dd><dt>Theme</dt><dd>Dark only</dd><dt>Colours</dt><dd class="sw"><i style="background:#0e1621"></i><i style="background:#152030"></i><i style="background:#f0a73a"></i><i style="background:#5cc8e0"></i></dd></dl>
+      <a class="open" href="t2-case-file.html">Open Case File</a>
+    </div>
+  </article>
+
+  <article class="t">
+    <div class="shot"><iframe src="t3-swiss-grid.html#results" title="Swiss Grid preview" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="spec">
+      <span class="num">TEMPLATE 3</span><h2>Swiss Grid</h2>
+      <p>International Typographic Style: a strict 12-column grid, labels on the left, and the similarity number set huge in cobalt.</p>
+      <dl><dt>Mood</dt><dd>Bold, minimal, poster-like</dd><dt>Type</dt><dd>Archivo (condensed widths)</dd><dt>Layout</dt><dd>Top navigation, label + content grid</dd><dt>Theme</dt><dd>Light and dark</dd><dt>Colours</dt><dd class="sw"><i style="background:#ffffff"></i><i style="background:#0b0b0c"></i><i style="background:#2340ff"></i><i style="background:#e3e4e8"></i></dd></dl>
+      <a class="open" href="t3-swiss-grid.html">Open Swiss Grid</a>
+    </div>
+  </article>
+
+  <article class="t">
+    <div class="shot"><iframe src="t4-highlighter.html#results" title="Highlighter preview" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="spec">
+      <span class="num">TEMPLATE 4</span><h2>Highlighter</h2>
+      <p>Neo-brutalist study desk: thick outlines, hard shadows and three highlighter colours, one per similarity measure.</p>
+      <dl><dt>Mood</dt><dd>Playful, loud, student-made feel</dd><dt>Type</dt><dd>Bricolage Grotesque, Space Mono</dd><dt>Layout</dt><dd>Floating nav bar, card stack</dd><dt>Theme</dt><dd>Light only</dd><dt>Colours</dt><dd class="sw"><i style="background:#f7f6f0"></i><i style="background:#111111"></i><i style="background:#ffe14d"></i><i style="background:#ff9fd4"></i><i style="background:#8eeeb1"></i></dd></dl>
+      <a class="open" href="t4-highlighter.html">Open Highlighter</a>
+    </div>
+  </article>
+
+  <article class="t">
+    <div class="shot"><iframe src="t5-console.html#results" title="Similarity Console preview" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="spec">
+      <span class="num">TEMPLATE 5</span><h2>Similarity Console</h2>
+      <p>A working app: sidebar of pages, KPI tiles, a gauge for the overall score, a heatmap and tabbed pair details.</p>
+      <dl><dt>Mood</dt><dd>Professional, product-like</dd><dt>Type</dt><dd>Manrope, JetBrains Mono</dd><dt>Layout</dt><dd>Sidebar app with toolbar</dd><dt>Theme</dt><dd>Light and dark</dd><dt>Colours</dt><dd class="sw"><i style="background:#f3f5f7"></i><i style="background:#0f1b24"></i><i style="background:#0d8a82"></i><i style="background:#d6453d"></i></dd></dl>
+      <a class="open" href="t5-console.html">Open Similarity Console</a>
+    </div>
+  </article>
+
+  <p class="note">Buttons on the mockups are for show. Whichever you pick will be wired to the real Java API (/api/compare, /api/history, /api/download) as separate HTML pages.</p>
+</div>
+
+<script>
+(function () {
+  function fit() {
+    document.querySelectorAll(".shot").forEach(function (s) {
+      var f = s.querySelector("iframe");
+      f.style.transform = "scale(" + (s.clientWidth / 1280) + ")";
+    });
+  }
+  window.addEventListener("resize", fit);
+  fit();
+})();
+</script>

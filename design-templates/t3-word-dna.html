@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Word DNA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;800&family=DM+Mono:wght@400;500&family=Libre+Barcode+128+Text&display=swap">
+<style>
+/* Layout: a sequencing lab. Each document is read as a strand of words; copied
+   phrases are aligned between strands like matching genes. Laser-red on white. */
+:root {
+  --paper: #ffffff;
+  --ink: #0d0d10;
+  --mute: #7a7a85;
+  --hair: #e8e8ee;
+  --soft: #f6f6f9;
+  --laser: #ff1f3d;
+  --laser-soft: rgba(255,31,61,.12);
+  --display: "Sora", system-ui, sans-serif;
+  --mono: "DM Mono", ui-monospace, Consolas, monospace;
+  --code: "Libre Barcode 128 Text", var(--mono);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font: 400 16px/1.6 var(--display); }
+a { color: inherit; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--laser); outline-offset: 3px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+header.top .wrap { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 20px; padding-block: 22px; border-bottom: 1px solid var(--ink); }
+.brand { text-decoration: none; display: flex; align-items: baseline; gap: 12px; }
+.brand .bc { font: 400 44px/0.8 var(--code); }
+.brand b { font: 800 18px var(--display); letter-spacing: -.02em; }
+nav.main { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0; }
+nav.main a { font: 400 13px var(--mono); text-decoration: none; padding: 8px 14px; color: var(--mute); border-left: 1px solid var(--hair); }
+nav.main a:hover { color: var(--ink); }
+nav.main a.active { color: #fff; background: var(--ink); }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+h1 { font: 300 clamp(44px, 6.6vw, 92px)/0.98 var(--display); letter-spacing: -.045em; }
+h1 b { font-weight: 800; }
+h2 { font: 600 clamp(24px, 2.8vw, 34px)/1.1 var(--display); letter-spacing: -.03em; }
+h3 { font: 600 18px/1.25 var(--display); letter-spacing: -.01em; }
+p { margin: 0; }
+.mono { font-family: var(--mono); }
+.label { font: 400 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+.mute { color: var(--mute); }
+.red { color: var(--laser); }
+.lead { font-size: 18px; max-width: 50ch; color: #3e3e48; font-weight: 300; }
+section[data-page] { padding-block: 44px 120px; display: grid; gap: 64px; }
+section[data-page] > * { min-width: 0; }
+.btn { font: 500 14px var(--mono); padding: 13px 20px; border: 1px solid var(--ink); background: var(--ink); color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; }
+.btn.alt { background: #fff; color: var(--ink); }
+.btn.red { background: var(--laser); border-color: var(--laser); color: #fff; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+/* sequence plot */
+.seq { position: relative; overflow: hidden; }
+.seq svg { width: 100%; height: auto; display: block; }
+.seq .link { fill: var(--laser); opacity: .16; transition: opacity .15s; cursor: pointer; }
+.seq .link:hover, .seq .link.on { opacity: .55; }
+.seq .tok { fill: var(--ink); }
+.seq .tok.cp { fill: var(--laser); }
+.seq .lbl { font: 400 12px var(--mono); fill: var(--mute); }
+.scanline { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--laser); box-shadow: 0 0 14px 3px rgba(255,31,61,.45); left: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .scanline { animation: scan 3.6s ease-in-out infinite alternate; } @keyframes scan { from { left: 0; } to { left: calc(100% - 2px); } } }
+@media (prefers-reduced-motion: reduce) { .scanline { display: none; } }
+
+/* home */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: end; }
+.plot { border: 1px solid var(--ink); padding: 20px 22px; display: grid; gap: 12px; }
+.plot-h { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font: 400 12px var(--mono); }
+.stats3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--ink); }
+.stats3 > div { padding: 18px 18px 0 0; display: grid; gap: 6px; align-content: start; }
+.stats3 b { font: 800 46px/1 var(--display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+
+/* compare */
+.cmp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 34px; align-items: start; }
+.drop { border: 1px solid var(--ink); padding: 34px 26px; display: grid; gap: 14px; position: relative; overflow: hidden; background: repeating-linear-gradient(90deg, var(--soft) 0 2px, transparent 2px 7px, var(--soft) 7px 8px, transparent 8px 13px); }
+.drop > * { position: relative; }
+.fld { display: grid; gap: 6px; }
+.fld input, .fld textarea { font: 15px var(--display); border: 1px solid var(--hair); padding: 11px 12px; background: #fff; color: var(--ink); }
+.fld textarea { min-height: 100px; resize: vertical; font-family: var(--mono); font-size: 14px; }
+.samples { display: grid; gap: 12px; }
+.sample { border: 1px solid var(--ink); display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.sample .l { padding: 12px 16px; display: grid; gap: 2px; min-width: 0; }
+.sample .nm { font-weight: 600; overflow-wrap: anywhere; }
+.sample .code { font: 400 38px/1 var(--code); padding: 8px 16px 0; border-left: 1px solid var(--hair); white-space: nowrap; overflow: hidden; max-width: 46vw; }
+.sample .x { grid-column: 1 / -1; border-top: 1px solid var(--hair); display: flex; justify-content: space-between; padding: 6px 16px; font: 400 12px var(--mono); color: var(--mute); }
+.sample button { border: 0; background: none; font: 400 12px var(--mono); color: var(--mute); cursor: pointer; padding: 0; }
+
+/* results */
+.res { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); border: 1px solid var(--ink); }
+.res .l { padding: 26px; display: grid; gap: 10px; border-right: 1px solid var(--ink); }
+.res .num { font: 800 clamp(78px, 12vw, 168px)/0.85 var(--display); letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.res .num small { font-size: .4em; letter-spacing: -.02em; }
+.res .r { display: grid; align-content: space-between; gap: 20px; padding: 26px; }
+.res .bcode { font: 400 44px/1 var(--code); overflow: hidden; white-space: nowrap; }
+.kv { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--ink); border-top: 0; margin-top: -64px; }
+.kv div { padding: 14px 18px; border-right: 1px solid var(--hair); }
+.kv div:last-child { border-right: 0; }
+.kv dd { margin: 2px 0 0; font: 800 30px var(--display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.tabs { display: flex; flex-wrap: wrap; border: 1px solid var(--ink); }
+.tabs button { font: 400 13px var(--mono); border: 0; border-right: 1px solid var(--hair); background: #fff; color: var(--mute); padding: 9px 14px; cursor: pointer; }
+.tabs button:last-child { border-right: 0; }
+.tabs button.on { background: var(--ink); color: #fff; }
+.bands { display: grid; gap: 16px; }
+.band { display: grid; grid-template-columns: 170px minmax(0, 1fr) 80px; gap: 16px; align-items: center; }
+.band .track { height: 22px; background: var(--soft); position: relative; }
+.band .track i { position: absolute; inset: 0 auto 0 0; background: var(--ink); }
+.band .track::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), #fff calc(10% - 1px) 10%); }
+.band b { font: 600 18px var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+.texts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: 1px solid var(--ink); }
+.texts > div { padding: 22px; min-width: 0; font-size: 15px; line-height: 1.9; font-weight: 300; }
+.texts > div + div { border-left: 1px solid var(--ink); }
+.texts .cp { color: var(--laser); font-weight: 500; }
+.texts .hl { background: var(--laser); color: #fff; }
+.mx { overflow-x: auto; }
+.mx table { border-collapse: collapse; min-width: 520px; width: 100%; }
+.mx th, .mx td { border: 1px solid var(--ink); padding: 14px; text-align: left; font-variant-numeric: tabular-nums; }
+.mx th { font: 400 12px var(--mono); color: var(--mute); background: var(--soft); }
+.mx td { font: 600 22px var(--display); letter-spacing: -.02em; }
+.words { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--ink); }
+.words > div { padding: 18px; display: grid; gap: 10px; align-content: start; }
+.words > div + div { border-left: 1px solid var(--ink); }
+.wl { display: grid; gap: 4px; font: 400 13px var(--mono); }
+.wl div { display: grid; grid-template-columns: 1fr auto; gap: 10px; border-bottom: 1px dotted var(--hair); }
+
+/* history */
+.hist { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.ticket { border: 1px solid var(--ink); display: grid; }
+.ticket .top { padding: 16px 18px; display: grid; gap: 6px; }
+.ticket .pct { font: 800 44px/1 var(--display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.ticket .code { border-top: 1px dashed var(--ink); padding: 10px 18px 0; font: 400 46px/1 var(--code); white-space: nowrap; overflow: hidden; }
+
+/* method */
+.window { border: 1px solid var(--ink); padding: 26px; display: grid; gap: 18px; overflow: hidden; }
+.tokens { display: flex; flex-wrap: wrap; gap: 6px; position: relative; }
+.tokens span { font: 400 15px var(--mono); padding: 6px 10px; border: 1px solid var(--hair); }
+.tokens span.win { border-color: var(--laser); background: var(--laser-soft); }
+.formulas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--ink); }
+.formulas > div { padding: 22px; display: grid; gap: 10px; align-content: start; }
+.formulas > div + div { border-left: 1px solid var(--ink); }
+.formulas code { font: 500 16px var(--mono); background: var(--soft); padding: 10px 12px; display: block; }
+.thr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--ink); }
+.thr div { padding: 18px; } .thr div + div { border-left: 1px solid var(--ink); }
+.thr b { font: 800 30px var(--display); letter-spacing: -.03em; display: block; }
+
+/* team */
+.ids { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.id { border: 1px solid var(--ink); display: grid; }
+.id .ph { aspect-ratio: 4 / 3; background: var(--soft); display: grid; place-items: center; font: 800 80px var(--display); letter-spacing: -.05em; border-bottom: 1px solid var(--ink); max-width: 100%; }
+.id .b { padding: 16px 18px; display: grid; gap: 6px; }
+.id .code { font: 400 44px/1 var(--code); padding: 0 18px 6px; white-space: nowrap; overflow: hidden; }
+
+footer .wrap { border-top: 1px solid var(--ink); padding-block: 16px 50px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font: 400 12px var(--mono); color: var(--mute); }
+.back { position: fixed; left: max(14px, env(safe-area-inset-left, 0px)); bottom: max(14px, env(safe-area-inset-bottom, 0px)); background: var(--laser); color: #fff; text-decoration: none; font: 400 12px var(--mono); padding: 9px 14px; z-index: 5; }
+@media (max-width: 900px) {
+  header.top .wrap { grid-template-columns: 1fr; }
+  nav.main { justify-content: flex-start; }
+  .hero, .cmp, .res, .texts { grid-template-columns: 1fr; }
+  .res .l { border-right: 0; border-bottom: 1px solid var(--ink); }
+  .texts > div + div { border-left: 0; border-top: 1px solid var(--ink); }
+  .kv, .thr { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
+  .words, .formulas, .ids, .stats3 { grid-template-columns: 1fr; }
+  .words > div + div, .formulas > div + div { border-left: 0; border-top: 1px solid var(--ink); }
+  .thr div + div { border-left: 0; }
+  .band { grid-template-columns: 1fr 70px; } .band .label { grid-column: 1 / -1; }
+}
+
+/* colour layer: lab mint with coral, sky and lime accents */
+body { background: #eaf6f0; }
+.plot, .res, .texts, .words, .formulas, .thr, .window, .ticket, .id, .sample, .kv, .tabs, .mx table { background: #fff; }
+.stats3 { gap: 14px; border-top: 0; } .stats3 > div { padding: 22px; border: 1px solid var(--ink); }
+.stats3 > div:nth-child(1) { background: #dde8ff; } .stats3 > div:nth-child(2) { background: #d4f2e2; } .stats3 > div:nth-child(3) { background: #ffdbe0; }
+.res .l { background: #ffdbe0; } .res .r { background: #fff; }
+.drop { background-color: #fff; }
+.id:nth-child(1) .ph { background: #dde8ff; } .id:nth-child(2) .ph { background: #d4f2e2; } .id:nth-child(3) .ph { background: #ffdbe0; }
+.ticket:nth-child(3n+1) .top { background: #ffeef0; } .ticket:nth-child(3n+2) .top { background: #eef3ff; } .ticket:nth-child(3n) .top { background: #ecf8f1; }
+.thr div:nth-child(1) { background: #ffdbe0; } .thr div:nth-child(2) { background: #fff3c4; } .thr div:nth-child(3) { background: #dde8ff; }
+.formulas code { background: #eaf6f0; }
+.fld input, .fld textarea { background: #fff; }
+.band .track { background: #fff; }
+nav.main a.active { background: var(--laser); }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#home"><span class="bc" aria-hidden="true">DNA</span><b>Word DNA</b></a>
+  <nav class="main" aria-label="Main">
+    <a href="#home" data-nav="home">Home</a>
+    <a href="#compare" data-nav="compare">Compare</a>
+    <a href="#results" data-nav="results">Results</a>
+    <a href="#history" data-nav="history">History</a>
+    <a href="#method" data-nav="method">How it works</a>
+    <a href="#team" data-nav="team">Team</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <!-- HOME -->
+  <section data-page="home">
+    <div class="hero">
+      <div style="display:grid;gap:24px"><span class="label">Plagiarism detection · word frequency</span><h1>Every document has a <b>fingerprint.</b></h1></div>
+      <div style="display:grid;gap:22px"><p class="lead">We read each document as a strand of words. When two strands share a run of four or more words in the same order, the match lights up in red.</p><div class="row"><a class="btn red" href="#compare">Sequence documents</a><a class="btn alt" href="#method">How it works</a></div></div>
+    </div>
+    <div class="plot">
+      <div class="plot-h"><span>STRAND A · original.txt · 125 words</span><span class="red">8 aligned phrases</span></div>
+      <div class="seq" id="homeSeq"><div class="scanline"></div></div>
+      <div class="plot-h"><span>STRAND B · copied.txt · 107 words</span><span>match 74.65%</span></div>
+    </div>
+    <div class="stats3">
+      <div><span class="label">Cosine · frequency</span><b>85.36</b><p class="mute">Same words used about as often.</p></div>
+      <div><span class="label">Jaccard · vocabulary</span><b>66.18</b><p class="mute">Share of distinct words found in both.</p></div>
+      <div><span class="label">Phrase match · order</span><b class="red">72.41</b><p class="mute">Covered by aligned runs of 4+ words.</p></div>
+    </div>
+  </section>
+
+  <!-- COMPARE -->
+  <section data-page="compare" hidden>
+    <div style="display:grid;gap:14px"><span class="label">Step 1</span><h1>Load <b>samples</b></h1><p class="lead">Two to ten .txt files, up to 1 MB each. Each one gets sequenced.</p></div>
+    <div class="cmp">
+      <div style="display:grid;gap:22px">
+        <div class="drop"><h2>Drop .txt files</h2><p class="mute">or pick them from your computer</p><div class="row"><button class="btn" type="button">Browse files</button><button class="btn alt" type="button">Load sample set</button></div></div>
+        <div style="display:grid;gap:14px"><h3>Paste a document</h3><div class="fld"><label class="label" for="dn-name">Name</label><input id="dn-name" placeholder="essay.txt"></div><div class="fld"><label class="label" for="dn-text">Text</label><textarea id="dn-text" placeholder="Paste the text here"></textarea></div><div><button class="btn alt" type="button">Add document</button></div></div>
+      </div>
+      <div style="display:grid;gap:14px">
+        <div class="row" style="justify-content:space-between"><h3>3 samples ready</h3><span class="label">2–10 allowed</span></div>
+        <div class="samples" id="dnDocs"></div>
+        <div class="row"><a class="btn red" href="#results">Sequence 3 documents</a><button class="btn alt" type="button">Clear all</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section data-page="results" hidden>
+    <div style="display:grid;gap:0">
+      <div class="res">
+        <div class="l"><span class="label">Strongest match</span><div class="num"><span id="dnNum"></span><small>%</small></div><h2 id="dnPair"></h2></div>
+        <div class="r"><div><span class="label">Report ID</span><div class="bcode" id="dnCode"></div></div><div class="row"><button class="btn" type="button">Report .txt</button><button class="btn alt" type="button">Table .csv</button></div></div>
+      </div>
+      <dl class="kv" id="dnKv" style="margin-bottom:0;margin-top:0"></dl>
+    </div>
+    <div style="display:grid;gap:18px">
+      <div class="row" style="justify-content:space-between"><h2>Alignment</h2><div class="tabs" id="dnTabs"></div></div>
+      <div class="plot"><div class="plot-h" id="dnHa"></div><div class="seq" id="dnSeq"></div><div class="plot-h" id="dnHb"></div></div>
+      <p class="mute" style="font-size:14px">Each bar is one word in reading order, black or red. Red bars are inside a copied phrase. Hover a red band to find that phrase in the texts.</p>
+      <div class="bands" id="dnBands"></div>
+    </div>
+    <div style="display:grid;gap:18px"><h2>Read the strands</h2><div class="texts" id="dnTexts"></div></div>
+    <div style="display:grid;gap:18px"><h2>All pairs</h2><div class="mx" id="dnMx"></div></div>
+    <div style="display:grid;gap:18px"><h2>Most frequent words</h2><div class="words" id="dnWords"></div></div>
+  </section>
+
+  <!-- HISTORY -->
+  <section data-page="history" hidden>
+    <div style="display:grid;gap:14px"><span class="label">reports/history.csv</span><h1>Sample <b>archive</b></h1><p class="lead">Every run the server has saved, newest first.</p></div>
+    <div class="hist" id="dnHist"></div>
+  </section>
+
+  <!-- METHOD -->
+  <section data-page="method" hidden>
+    <div style="display:grid;gap:14px"><span class="label">How it works</span><h1>From strand to <b>score</b></h1><p class="lead">Text is lower-cased, punctuation becomes spaces, and stop words are skipped for counting. Then three measures run on every pair.</p></div>
+    <div class="window"><span class="label">Phrase match: a four-word window slides along the strand</span><div class="tokens" id="dnTokens"></div><p class="mute" style="font-size:14px">Every window is an n-gram stored in a HashSet. If the same four words appear in the other document, they are counted as copied.</p></div>
+    <div class="formulas">
+      <div><span class="label">Frequency</span><h3>Cosine similarity</h3><code>(A·B) / (|A|×|B|)</code><p class="mute">Word counts as vectors; compares their direction.</p></div>
+      <div><span class="label">Vocabulary</span><h3>Jaccard similarity</h3><code>|A∩B| / |A∪B|</code><p class="mute">retainAll for the intersection, addAll for the union.</p></div>
+      <div><span class="label">Order</span><h3>Phrase match</h3><code>covered / total</code><p class="mute">Words inside shared 4-word n-grams.</p></div>
+    </div>
+    <div class="thr"><div><b class="red">60%+</b>High plagiarism</div><div><b>35%+</b>Moderate</div><div><b>15%+</b>Low similarity</div><div><b class="mute">&lt;15%</b>Original</div></div>
+  </section>
+
+  <!-- TEAM -->
+  <section data-page="team" hidden>
+    <div style="display:grid;gap:14px"><span class="label">Team</span><h1>Lab <b>staff</b></h1></div>
+    <div class="ids">
+      <div class="id"><div class="ph">01</div><div class="b"><h3>Member 1</h3><p class="mute">Reading and normalizing. OOP, static block, Strings, custom exception, thread pool.</p></div><div class="code" aria-hidden="true">MEMBER-01</div></div>
+      <div class="id"><div class="ph">02</div><div class="b"><h3>Member 2</h3><p class="mute">Frequencies and phrases. HashMap, TreeMap, sets, Comparator, n-gram matching.</p></div><div class="code" aria-hidden="true">MEMBER-02</div></div>
+      <div class="id"><div class="ph red">03</div><div class="b"><h3>Member 3</h3><p class="mute">Similarity and reports. Cosine, Jaccard, Stream API, file and CSV output.</p></div><div class="code" aria-hidden="true">MEMBER-03</div></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><span>Plagiarism Detection Using Word Frequency</span><span>Java backend · no external libraries</span></div></footer>
+<a class="back" href="index.html">← All templates</a>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  var S = SAMPLE, $ = function (id) { return document.getElementById(id); };
+
+  function positions(words, phrase) {
+    var pw = phrase.split(" "), out = [];
+    for (var s = 0; s + pw.length <= words.length; s++) {
+      var ok = true;
+      for (var k = 0; k < pw.length; k++) if (words[s + k] !== pw[k]) { ok = false; break; }
+      if (ok) out.push(s);
+    }
+    return out;
+  }
+  /* Two strands of word bars with red bands joining matching phrases */
+  function strands(el, nameA, nameB, phrases, opts) {
+    opts = opts || {};
+    var A = wordsOf(docByName(nameA).text), B = wordsOf(docByName(nameB).text);
+    var W = 1200, H = 260, top = 10, bh = 64, bot = H - 10 - bh;
+    var fa = wordFreq(docByName(nameA).text), fb = wordFreq(docByName(nameB).text);
+    var hitA = new Array(A.length).fill(-1), hitB = new Array(B.length).fill(-1), links = "";
+    phrases.forEach(function (p, pi) {
+      var len = p.split(" ").length;
+      var pa = positions(A, p), pb = positions(B, p);
+      pa.forEach(function (s) { for (var k = 0; k < len; k++) hitA[s + k] = pi; });
+      pb.forEach(function (s) { for (var k = 0; k < len; k++) hitB[s + k] = pi; });
+      if (pa.length && pb.length) {
+        var sa = W / A.length, sb = W / B.length;
+        var x1 = pa[0] * sa, x2 = (pa[0] + len) * sa, x3 = (pb[0] + len) * sb, x4 = pb[0] * sb;
+        var y1 = top + bh, y2 = bot, ym = (y1 + y2) / 2;
+        links += '<path class="link" data-p="' + pi + '" d="M' + x1 + "," + y1 + " L" + x2 + "," + y1 + " C" + x2 + "," + ym + " " + x3 + "," + ym + " " + x3 + "," + y2 + " L" + x4 + "," + y2 + " C" + x4 + "," + ym + " " + x1 + "," + ym + " " + x1 + "," + y1 + 'Z"/>';
+      }
+    });
+    function strand(words, hits, freq, y) {
+      var step = W / words.length, g = "";
+      words.forEach(function (w, i) {
+        var f = freq.get(w) || 0;
+        var h = STOP_WORDS.has(w) ? bh * 0.35 : bh * (0.55 + Math.min(f, 6) / 6 * 0.45);
+        var bw = Math.max(1.2, step * (STOP_WORDS.has(w) ? 0.3 : 0.62));
+        g += '<rect class="tok' + (hits[i] >= 0 ? " cp" : "") + '" x="' + (i * step).toFixed(2) + '" y="' + (y + (bh - h) / 2).toFixed(2) + '" width="' + bw.toFixed(2) + '" height="' + h.toFixed(2) + '"/>';
+      });
+      return g;
+    }
+    var svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Word sequence of ' + escHtml(nameA) + " aligned with " + escHtml(nameB) + '">' + links + strand(A, hitA, fa, top) + strand(B, hitB, fb, bot) + "</svg>";
+    var keep = el.querySelector(".scanline");
+    el.innerHTML = svg; if (keep) el.appendChild(keep);
+    if (opts.link) {
+      el.querySelectorAll(".link").forEach(function (l) {
+        l.addEventListener("mouseenter", function () {
+          l.classList.add("on");
+          var p = phrases[+l.dataset.p].split(" ");
+          document.querySelectorAll("#dnTexts > div").forEach(function (box) {
+            var ws = box.querySelectorAll(".w");
+            for (var s = 0; s + p.length <= ws.length; s++) {
+              var ok = true; for (var k = 0; k < p.length; k++) if (ws[s + k].dataset.w !== p[k]) { ok = false; break; }
+              if (ok) for (var k2 = 0; k2 < p.length; k2++) ws[s + k2].classList.add("hl");
+            }
+          });
+        });
+        l.addEventListener("mouseleave", function () { l.classList.remove("on"); document.querySelectorAll("#dnTexts .hl").forEach(function (e) { e.classList.remove("hl"); }); });
+      });
+    }
+  }
+
+  var top = S.results[0];
+  strands($("homeSeq"), top.documentA, top.documentB, top.commonPhrases);
+
+  $("dnDocs").innerHTML = S.documents.map(function (d, i) {
+    return '<div class="sample"><div class="l"><span class="label">Sample ' + String.fromCharCode(65 + i) + '</span><span class="nm">' + escHtml(d.name) + '</span></div><div class="code" aria-hidden="true">' + escHtml(d.name.replace(".txt", "").toUpperCase()) + '</div><div class="x"><span>' + d.totalWords + " words · " + d.uniqueKeywords + ' keywords</span><button type="button">remove</button></div></div>';
+  }).join("");
+
+  $("dnNum").textContent = top.overall.toFixed(2);
+  $("dnPair").textContent = top.documentA + " × " + top.documentB + " · " + top.verdict;
+  $("dnCode").textContent = S.reportName.replace("report_", "").replace(/-/g, "").replace(/_/g, " ");
+  $("dnKv").innerHTML = [["Documents", S.documents.length], ["Pairs", S.summary.pairs], ["Average", S.summary.average.toFixed(2) + "%"], ["Flagged", S.summary.flagged]]
+    .map(function (k) { return '<div><dt class="label">' + k[0] + "</dt><dd>" + k[1] + "</dd></div>"; }).join("");
+
+  function showPair(i) {
+    var r = S.results[i], a = docByName(r.documentA), b = docByName(r.documentB);
+    document.querySelectorAll("#dnTabs button").forEach(function (x, k) { x.classList.toggle("on", k === i); });
+    $("dnHa").innerHTML = "<span>STRAND A · " + escHtml(a.name) + " · " + a.totalWords + ' words</span><span class="red">' + r.commonPhrases.length + " aligned phrases</span>";
+    $("dnHb").innerHTML = "<span>STRAND B · " + escHtml(b.name) + " · " + b.totalWords + " words</span><span>overall " + r.overall.toFixed(2) + "%</span>";
+    strands($("dnSeq"), r.documentA, r.documentB, r.commonPhrases, { link: true });
+    $("dnBands").innerHTML = [["Cosine · frequency", r.cosine], ["Jaccard · vocabulary", r.jaccard], ["Phrase match · order", r.phraseMatch], ["Overall", r.overall]].map(function (m, k) {
+      return '<div class="band"><span class="label">' + m[0] + '</span><div class="track"><i style="width:' + m[1] + "%" + (k === 3 ? ";background:var(--laser)" : "") + '"></i></div><b' + (k === 3 ? ' class="red"' : "") + ">" + m[1].toFixed(2) + "</b></div>";
+    }).join("");
+    $("dnTexts").innerHTML = [a, b].map(function (d) { return '<div><div class="label" style="margin-bottom:8px">' + escHtml(d.name) + "</div>" + tokenHtml(d.text, r.commonPhrases) + "</div>"; }).join("");
+  }
+  $("dnTabs").innerHTML = S.results.map(function (r) { return '<button type="button">' + escHtml(r.documentA.replace(".txt", "")) + " × " + escHtml(r.documentB.replace(".txt", "")) + "</button>"; }).join("");
+  document.querySelectorAll("#dnTabs button").forEach(function (b, i) { b.addEventListener("click", function () { showPair(i); }); });
+  showPair(0);
+
+  var names = S.documents.map(function (d) { return d.name; });
+  $("dnMx").innerHTML = "<table><tr><th></th>" + names.map(function (n) { return "<th>" + escHtml(n) + "</th>"; }).join("") + "</tr>" + S.matrix.map(function (row, i) {
+    return "<tr><th>" + escHtml(names[i]) + "</th>" + row.map(function (v, j) {
+      if (i === j) return '<td class="mute" style="background:var(--soft)">—</td>';
+      return '<td style="' + (v >= 35 ? "background:var(--laser);color:#fff" : "") + '">' + v.toFixed(2) + "</td>";
+    }).join("") + "</tr>";
+  }).join("") + "</table>";
+
+  $("dnWords").innerHTML = S.documents.map(function (d) {
+    return '<div><span class="label">' + escHtml(d.name) + '</span><div class="wl">' + d.topWords.map(function (w) { return "<div><span>" + escHtml(w.word) + "</span><span>" + w.count + "</span></div>"; }).join("") + "</div></div>";
+  }).join("");
+
+  $("dnHist").innerHTML = S.history.map(function (h) {
+    var v = parseFloat(h.highestSimilarity);
+    return '<div class="ticket"><div class="top"><span class="label">' + escHtml(h.date) + " · " + h.documentCount + ' docs</span><span class="pct' + (v >= 60 ? " red" : "") + '">' + v.toFixed(2) + '%</span><span style="overflow-wrap:anywhere">' + escHtml(h.mostSimilarPair) + '</span><span class="mono mute" style="font-size:12px">' + escHtml(h.verdict) + '</span></div><div class="code" aria-hidden="true">' + escHtml(h.reportName.replace("report_", "R")) + "</div></div>";
+  }).join("");
+
+  /* sliding 4-word window demo */
+  var demo = "the vapour rises it cools down and condenses into tiny droplets".split(" ");
+  $("dnTokens").innerHTML = demo.map(function (w) { return "<span>" + w + "</span>"; }).join("");
+  var spans = $("dnTokens").querySelectorAll("span"), pos = 0;
+  function tick() { spans.forEach(function (s, k) { s.classList.toggle("win", k >= pos && k < pos + 4); }); pos = (pos + 1) % (demo.length - 3); }
+  tick();
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(tick, 900);
+
+  startRouter("home");
+})();
+</script>
+</body>
+</html>

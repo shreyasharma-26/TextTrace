@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Swiss Grid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Archivo+Narrow:wght@500;600&display=swap">
+<style>
+/* Layout: International Typographic Style. A strict 12-column grid, labels in the
+   left columns, numbers set huge. Black, white and one cobalt. Light and dark. */
+:root {
+  --bg: #ffffff;
+  --fg: #0b0b0c;
+  --mute: #6b6f7a;
+  --line: #0b0b0c;
+  --hair: #e3e4e8;
+  --accent: #2340ff;
+  --accent-fg: #ffffff;
+  --tint: rgba(35,64,255,.08);
+  --font: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --narrow: "Archivo Narrow", "Arial Narrow", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0c0d10; --fg: #f2f2f0; --mute: #9a9ea8; --line: #f2f2f0; --hair: #262931; --accent: #6b80ff; --accent-fg: #0c0d10; --tint: rgba(107,128,255,.12); color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #0c0d10; --fg: #f2f2f0; --mute: #9a9ea8; --line: #f2f2f0; --hair: #262931; --accent: #6b80ff; --accent-fg: #0c0d10; --tint: rgba(107,128,255,.12); color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+section[data-page] > *, .g2 > *, .g3 > *, .welcome > *, .cols > *, .two > *, .intake > *, .hero > * { min-width: 0; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 400 16px/1.5 var(--font); min-height: 100vh; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 1280px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 20px; }
+header.top { border-bottom: 3px solid var(--line); }
+header.top .grid { padding-block: 20px 14px; align-items: end; row-gap: 12px; }
+.brand { grid-column: 1 / 5; font: 800 28px/0.95 var(--font); font-stretch: 75%; letter-spacing: -.01em; text-decoration: none; text-transform: uppercase; }
+nav.main { grid-column: 5 / 13; display: flex; flex-wrap: wrap; gap: 4px 26px; justify-content: flex-end; }
+nav.main a { font: 600 14px var(--narrow); text-transform: uppercase; letter-spacing: .06em; text-decoration: none; color: var(--mute); padding-bottom: 2px; border-bottom: 3px solid transparent; }
+nav.main a:hover { color: var(--fg); }
+nav.main a.active { color: var(--fg); border-bottom-color: var(--accent); }
+section[data-page] { padding-block: 40px 100px; display: grid; gap: 56px; }
+.lab { grid-column: 1 / 4; font: 600 13px var(--narrow); text-transform: uppercase; letter-spacing: .08em; color: var(--mute); padding-top: 6px; border-top: 3px solid var(--line); }
+.con { grid-column: 4 / 13; border-top: 1px solid var(--hair); padding-top: 6px; min-width: 0; }
+h1 { font: 800 clamp(48px, 9vw, 132px)/0.9 var(--font); font-stretch: 72%; letter-spacing: -.02em; text-transform: uppercase; margin: 0; text-wrap: balance; }
+h2 { font: 700 34px/1 var(--font); font-stretch: 80%; letter-spacing: -.01em; margin: 0; text-transform: uppercase; }
+h3 { font: 700 19px/1.2 var(--font); margin: 0; }
+p { margin: 0; }
+.lead { font-size: 21px; line-height: 1.4; max-width: 36ch; }
+.mute { color: var(--mute); }
+.btn { font: 600 15px var(--narrow); text-transform: uppercase; letter-spacing: .06em; padding: 14px 22px; border: 3px solid var(--line); background: var(--fg); color: var(--bg); text-decoration: none; display: inline-block; cursor: pointer; }
+.btn.alt { background: transparent; color: var(--fg); }
+.btn.acc { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Home */
+.hero-num { font: 900 clamp(90px, 22vw, 320px)/0.8 var(--font); font-stretch: 62%; letter-spacing: -.04em; color: var(--accent); font-variant-numeric: tabular-nums; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.three > div { border-top: 3px solid var(--line); padding-top: 10px; display: grid; gap: 8px; align-content: start; }
+.three .k { font: 800 54px/1 var(--font); font-stretch: 70%; }
+
+/* Compare */
+.drop { border: 3px solid var(--line); padding: 48px 24px; display: grid; gap: 14px; justify-items: start; background: repeating-linear-gradient(-45deg, transparent 0 10px, var(--tint) 10px 20px); }
+.files { list-style: none; margin: 0; padding: 0; }
+.files li { display: grid; grid-template-columns: 40px 1fr auto auto; gap: 16px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--hair); }
+.files .i { font: 800 22px var(--font); font-stretch: 70%; color: var(--accent); }
+.files .n { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.files button { font: 600 13px var(--narrow); text-transform: uppercase; background: none; border: 0; color: var(--mute); cursor: pointer; }
+.input { display: grid; gap: 6px; }
+.input label { font: 600 12px var(--narrow); text-transform: uppercase; letter-spacing: .08em; color: var(--mute); }
+.input input, .input textarea { font: 16px var(--font); background: transparent; color: var(--fg); border: 0; border-bottom: 3px solid var(--line); padding: 8px 0; }
+.input textarea { min-height: 100px; resize: vertical; }
+
+/* Results */
+.result-hero { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 20px; align-items: end; }
+.result-hero .hero-num { grid-column: 1 / 8; }
+.result-hero .side { grid-column: 8 / 13; display: grid; gap: 14px; padding-bottom: 12px; }
+.kv { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.kv div { border-top: 3px solid var(--line); padding-top: 8px; }
+.kv dt { font: 600 12px var(--narrow); text-transform: uppercase; letter-spacing: .08em; color: var(--mute); }
+.kv dd { margin: 0; font: 800 44px/1.05 var(--font); font-stretch: 70%; font-variant-numeric: tabular-nums; }
+.mx { display: grid; gap: 3px; overflow-x: auto; }
+.mx .r { display: grid; grid-template-columns: 170px repeat(3, minmax(90px, 1fr)); gap: 3px; }
+.mx .c { aspect-ratio: 2.4 / 1; display: grid; place-items: end start; padding: 10px; font: 800 24px var(--font); font-stretch: 70%; font-variant-numeric: tabular-nums; max-width: 100%; }
+.mx .h { font: 600 13px var(--narrow); text-transform: uppercase; letter-spacing: .04em; padding: 10px 4px; align-self: end; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pair { border-top: 3px solid var(--line); padding-top: 14px; display: grid; gap: 22px; }
+.pair-h { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: baseline; }
+.pair-h b { font: 800 40px/1 var(--font); font-stretch: 70%; font-variant-numeric: tabular-nums; }
+.bars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.bars .t { display: flex; justify-content: space-between; font: 600 13px var(--narrow); text-transform: uppercase; letter-spacing: .06em; }
+.bars .b { height: 28px; background: var(--hair); margin-top: 6px; }
+.bars .b i { display: block; height: 100%; background: var(--accent); }
+.texts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.texts > div { min-width: 0; font-size: 15px; line-height: 1.75; }
+.texts mark { background: var(--accent); color: var(--accent-fg); padding: 0 2px; }
+.phrases { columns: 2; column-gap: 20px; margin: 0; padding-left: 20px; font-size: 14px; }
+.phrases li { break-inside: avoid; margin-bottom: 6px; }
+.words { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.words table td { padding: 6px 0; }
+.lv-high { color: var(--accent); }
+
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 12px 10px 12px 0; border-bottom: 1px solid var(--hair); white-space: nowrap; }
+th { font: 600 12px var(--narrow); text-transform: uppercase; letter-spacing: .08em; color: var(--mute); border-bottom: 3px solid var(--line); }
+.tw { overflow-x: auto; }
+.formula { font: 700 26px var(--font); font-stretch: 80%; padding-block: 8px; }
+
+footer { border-top: 3px solid var(--line); padding-block: 16px 60px; font: 600 13px var(--narrow); text-transform: uppercase; letter-spacing: .06em; color: var(--mute); }
+.back { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); background: var(--accent); color: var(--accent-fg); text-decoration: none; font: 600 12px var(--narrow); text-transform: uppercase; letter-spacing: .06em; padding: 8px 12px; z-index: 5; }
+@media (max-width: 860px) {
+  .brand, nav.main, .lab, .con { grid-column: 1 / -1; }
+  nav.main { justify-content: flex-start; }
+  .three, .bars, .words, .texts { grid-template-columns: 1fr; }
+  .kv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .result-hero .hero-num, .result-hero .side { grid-column: 1 / -1; }
+  .phrases { columns: 1; }
+}
+@media (max-width: 480px) { .files li { grid-template-columns: 32px 1fr auto; } .files .w { display: none; } }
+@media (prefers-reduced-motion: no-preference) { .bars .b i { animation: g .7s cubic-bezier(.2,.7,.2,1) both; transform-origin: left; } @keyframes g { from { transform: scaleX(0); } } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap grid">
+  <a class="brand" href="#home">Word<br>Frequency<br>Check</a>
+  <nav class="main" aria-label="Main">
+    <a href="#home" data-nav="home">Index</a>
+    <a href="#compare" data-nav="compare">Compare</a>
+    <a href="#results" data-nav="results">Results</a>
+    <a href="#history" data-nav="history">History</a>
+    <a href="#method" data-nav="method">Method</a>
+    <a href="#team" data-nav="team">Team</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <!-- HOME -->
+  <section data-page="home">
+    <div class="grid" style="row-gap:24px">
+      <div class="lab">Plagiarism detection</div>
+      <div class="con" style="display:grid;gap:28px">
+        <h1>How much of it is copied?</h1>
+        <p class="lead">Compare two to ten documents by word frequency, shared vocabulary and word order. One percentage per pair.</p>
+        <div class="row"><a class="btn acc" href="#compare">Compare documents</a><a class="btn alt" href="#method">Method</a></div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="lab">Sample result</div>
+      <div class="con" style="display:grid;gap:8px"><div class="hero-num">74.65%</div><p class="mute">original.txt vs copied.txt · High plagiarism</p></div>
+    </div>
+    <div class="grid">
+      <div class="lab">Three measures</div>
+      <div class="con three">
+        <div><span class="k">85.36</span><h3>Cosine</h3><p class="mute">Same words, used about as often.</p></div>
+        <div><span class="k">66.18</span><h3>Jaccard</h3><p class="mute">Distinct words found in both.</p></div>
+        <div><span class="k">72.41</span><h3>Phrase match</h3><p class="mute">Runs of 4+ words in the same order.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARE -->
+  <section data-page="compare" hidden>
+    <div class="grid" style="row-gap:24px"><div class="lab">Compare</div><div class="con"><h1>Add documents</h1></div></div>
+    <div class="grid" style="row-gap:24px">
+      <div class="lab">Upload</div>
+      <div class="con" style="display:grid;gap:24px">
+        <div class="drop"><h2>Drop .txt files</h2><p class="mute">2 to 10 documents, max 1 MB each</p><div class="row"><button class="btn" type="button">Browse</button><button class="btn alt" type="button">Load samples</button></div></div>
+      </div>
+    </div>
+    <div class="grid" style="row-gap:24px">
+      <div class="lab">Paste</div>
+      <div class="con" style="display:grid;gap:18px">
+        <div class="input"><label for="t3-name">Document name</label><input id="t3-name" placeholder="essay.txt"></div>
+        <div class="input"><label for="t3-text">Text</label><textarea id="t3-text" placeholder="Paste the text here"></textarea></div>
+        <div><button class="btn alt" type="button">Add document</button></div>
+      </div>
+    </div>
+    <div class="grid" style="row-gap:24px">
+      <div class="lab">Queue (3)</div>
+      <div class="con" style="display:grid;gap:24px"><ul class="files" id="t3-docs"></ul><div class="row"><a class="btn acc" href="#results">Compare 3 documents</a><button class="btn alt" type="button">Clear all</button></div></div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section data-page="results" hidden>
+    <div class="result-hero">
+      <div class="hero-num" id="t3-top"></div>
+      <div class="side"><span class="mute" style="font:600 13px var(--narrow);text-transform:uppercase;letter-spacing:.08em">Highest match · <span id="t3-report"></span></span><h2 id="t3-pair"></h2><div class="row"><button class="btn" type="button">Report .txt</button><button class="btn alt" type="button">Table .csv</button></div></div>
+    </div>
+    <div class="grid"><div class="lab">Summary</div><dl class="con kv" id="t3-kv" style="margin:0;border-top:0;padding-top:0"></dl></div>
+    <div class="grid"><div class="lab">Matrix<br><span style="text-transform:none;letter-spacing:0">Overall % for every pair</span></div><div class="con mx" id="t3-mx"></div></div>
+    <div class="grid"><div class="lab">Pairs</div><div class="con" id="t3-pairs" style="display:grid;gap:48px;border-top:0;padding-top:0"></div></div>
+    <div class="grid"><div class="lab">Top words<br><span style="text-transform:none;letter-spacing:0">Stop words ignored</span></div><div class="con words" id="t3-words"></div></div>
+  </section>
+
+  <!-- HISTORY -->
+  <section data-page="history" hidden>
+    <div class="grid" style="row-gap:24px"><div class="lab">History</div><div class="con" style="display:grid;gap:16px"><h1>Past runs</h1><p class="mute">Read from reports/history.csv, newest first.</p></div></div>
+    <div class="grid"><div class="lab">Log</div><div class="con tw"><table id="t3-history"></table></div></div>
+  </section>
+
+  <!-- METHOD -->
+  <section data-page="method" hidden>
+    <div class="grid" style="row-gap:24px"><div class="lab">Method</div><div class="con" style="display:grid;gap:16px"><h1>Three scores, averaged</h1><p class="lead">Lower case, no punctuation, no stop words. Then every pair is measured three ways.</p></div></div>
+    <div class="grid"><div class="lab">A · Cosine</div><div class="con" style="display:grid;gap:6px"><div class="formula">(A·B) / (|A| × |B|)</div><p class="mute">Each document is a vector of word counts. The closer the angle, the more alike the word usage.</p></div></div>
+    <div class="grid"><div class="lab">B · Jaccard</div><div class="con" style="display:grid;gap:6px"><div class="formula">|A ∩ B| / |A ∪ B|</div><p class="mute">Distinct words in both documents divided by distinct words in either.</p></div></div>
+    <div class="grid"><div class="lab">C · Phrase</div><div class="con" style="display:grid;gap:6px"><div class="formula">covered words / total words</div><p class="mute">Words covered by runs of four or more words that appear in the same order in both.</p></div></div>
+    <div class="grid"><div class="lab">Verdict</div><div class="con tw"><table><tr><th>Overall</th><th>Verdict</th></tr><tr><td><b>60% +</b></td><td class="lv-high"><b>High plagiarism</b></td></tr><tr><td><b>35–60%</b></td><td>Moderate plagiarism</td></tr><tr><td><b>15–35%</b></td><td>Low similarity</td></tr><tr><td><b>&lt; 15%</b></td><td>Original</td></tr></table></div></div>
+  </section>
+
+  <!-- TEAM -->
+  <section data-page="team" hidden>
+    <div class="grid" style="row-gap:24px"><div class="lab">Team</div><div class="con"><h1>Three members</h1></div></div>
+    <div class="grid"><div class="lab">Roles</div><div class="con three">
+      <div><span class="k">01</span><h3>Member 1</h3><p class="mute">Reading and normalizing. OOP, static block, custom exception, thread pool.</p></div>
+      <div><span class="k">02</span><h3>Member 2</h3><p class="mute">Frequencies and phrases. HashMap, TreeMap, sets, Comparator, n-grams.</p></div>
+      <div><span class="k">03</span><h3>Member 3</h3><p class="mute">Similarity and reports. Cosine, Jaccard, Stream API, file output.</p></div>
+    </div></div>
+  </section>
+</main>
+<footer><div class="wrap">Plagiarism Detection Using Word Frequency — Java</div></footer>
+<a class="back" href="../index.html">← All templates</a>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  var S = window.SAMPLE, $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); };
+  var short = function (v) { return v.replace(" (no significant similarity)", ""); };
+  var doc = function (n) { return S.documents.filter(function (d) { return d.name === n; })[0]; };
+
+  $("t3-docs").innerHTML = S.documents.map(function (d, i) {
+    return '<li><span class="i">0' + (i + 1) + '</span><span class="n">' + esc(d.name) + '</span><span class="w mute">' + d.totalWords + ' words</span><button type="button">Remove</button></li>';
+  }).join("");
+
+  var top = S.results[0];
+  $("t3-top").textContent = top.overall.toFixed(2) + "%";
+  $("t3-report").textContent = S.reportName;
+  $("t3-pair").textContent = top.documentA + " vs " + top.documentB;
+  $("t3-kv").innerHTML = [["Documents", S.documents.length], ["Pairs", S.summary.pairs], ["Average", S.summary.average.toFixed(2)], ["Flagged", S.summary.flagged]]
+    .map(function (k) { return "<div><dt>" + k[0] + "</dt><dd>" + k[1] + "</dd></div>"; }).join("");
+
+  var names = S.documents.map(function (d) { return d.name; });
+  $("t3-mx").innerHTML = '<div class="r"><div class="h"></div>' + names.map(function (n) { return '<div class="h">' + esc(n) + "</div>"; }).join("") + "</div>" +
+    S.matrix.map(function (row, i) {
+      return '<div class="r"><div class="h">' + esc(names[i]) + "</div>" + row.map(function (v, j) {
+        if (i === j) return '<div class="c" style="border:1px solid var(--hair);color:var(--mute)">—</div>';
+        var strong = v >= 35;
+        return '<div class="c" style="background:' + (strong ? "var(--accent);color:var(--accent-fg)" : "var(--tint)") + '">' + v.toFixed(1) + "</div>";
+      }).join("") + "</div>";
+    }).join("");
+
+  $("t3-pairs").innerHTML = S.results.map(function (r, idx) {
+    var b = function (l, v) { return '<div><div class="t"><span>' + l + "</span><span>" + v.toFixed(2) + '</span></div><div class="b"><i style="width:' + v + '%"></i></div></div>'; };
+    var more = idx === 0 ? '<div class="texts"><div><h3 style="margin-bottom:8px">' + esc(r.documentA) + "</h3>" + markCopied(doc(r.documentA).text, r.commonPhrases) + '</div><div><h3 style="margin-bottom:8px">' + esc(r.documentB) + "</h3>" + markCopied(doc(r.documentB).text, r.commonPhrases) + "</div></div>" +
+      '<div style="display:grid;gap:8px"><h3>Common phrases · ' + r.commonPhrases.length + '</h3><ol class="phrases">' + r.commonPhrases.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ol></div>" : "";
+    return '<article class="pair"><div class="pair-h"><h3>' + esc(r.documentA) + " / " + esc(r.documentB) + '</h3><span><b class="' + (r.overall >= 60 ? "lv-high" : "") + '">' + r.overall.toFixed(2) + '%</b> <span class="mute">' + esc(short(r.verdict)) + "</span></span></div>" +
+      '<div class="bars">' + b("Cosine", r.cosine) + b("Jaccard", r.jaccard) + b("Phrase", r.phraseMatch) + "</div>" + more + "</article>";
+  }).join("");
+
+  $("t3-words").innerHTML = S.documents.map(function (d) {
+    return '<div><h3>' + esc(d.name) + '</h3><p class="mute" style="font-size:14px">' + d.totalWords + " words · " + d.uniqueKeywords + " keywords</p><table>" + d.topWords.slice(0, 6).map(function (w) { return "<tr><td>" + esc(w.word) + '</td><td style="text-align:right"><b>' + w.count + "</b></td></tr>"; }).join("") + "</table></div>";
+  }).join("");
+
+  $("t3-history").innerHTML = "<tr><th>Date</th><th>Docs</th><th>Most similar pair</th><th>%</th><th>Verdict</th></tr>" + S.history.map(function (h) {
+    var v = parseFloat(h.highestSimilarity);
+    return "<tr><td>" + esc(h.date) + "</td><td>" + h.documentCount + "</td><td>" + esc(h.mostSimilarPair) + '</td><td class="' + (v >= 60 ? "lv-high" : "") + '"><b>' + v.toFixed(2) + "</b></td><td>" + esc(short(h.verdict)) + "</td></tr>";
+  }).join("");
+
+  startRouter("home");
+})();
+</script>
+</body>
+</html>

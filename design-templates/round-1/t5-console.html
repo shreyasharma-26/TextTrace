@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Similarity Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: a working app. Fixed sidebar of pages, a toolbar on top, and a
+   dashboard canvas of panels. Teal accent; light and dark themes. */
+:root {
+  --bg: #f3f5f7;
+  --surface: #ffffff;
+  --surface-2: #f8fafb;
+  --line: #e1e6eb;
+  --fg: #14202b;
+  --fg-2: #5d6b78;
+  --accent: #0d8a82;
+  --accent-soft: #dff3f1;
+  --side: #0f1b24;
+  --side-fg: #c9d4dc;
+  --high: #d6453d; --high-soft: #fbe4e2;
+  --mod: #c27b0a; --mod-soft: #fbefd8;
+  --low: #2f7fd0; --low-soft: #e1edfa;
+  --ok: #23905a; --ok-soft: #dcf2e6;
+  --sans: "Manrope", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0b1218; --surface: #111b23; --surface-2: #0e171e; --line: #22303b; --fg: #e3eaef; --fg-2: #8c9ba7; --accent: #37c2b6; --accent-soft: #123532; --side: #070c10; --side-fg: #a9b7c2;
+  --high: #ff7a70; --high-soft: #3a1a18; --mod: #f0b14a; --mod-soft: #36290f; --low: #6eb0f5; --low-soft: #132b42; --ok: #5fd39a; --ok-soft: #12301f; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0b1218; --surface: #111b23; --surface-2: #0e171e; --line: #22303b; --fg: #e3eaef; --fg-2: #8c9ba7; --accent: #37c2b6; --accent-soft: #123532; --side: #070c10; --side-fg: #a9b7c2;
+  --high: #ff7a70; --high-soft: #3a1a18; --mod: #f0b14a; --mod-soft: #36290f; --low: #6eb0f5; --low-soft: #132b42; --ok: #5fd39a; --ok-soft: #12301f; color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+section[data-page] > *, .g2 > *, .g3 > *, .welcome > *, .cols > *, .two > *, .intake > *, .hero > * { min-width: 0; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--fg); font: 500 14.5px/1.55 var(--sans); }
+a { color: inherit; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.app { display: grid; grid-template-columns: 236px 1fr; min-height: 100%; }
+aside { background: var(--side); color: var(--side-fg); padding: 20px 14px; padding-left: max(14px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 22px; position: sticky; top: 0; height: 100vh; }
+.logo { display: flex; align-items: center; gap: 10px; color: #fff; font: 800 16px var(--sans); text-decoration: none; padding: 0 8px; }
+.logo svg { flex: none; }
+.navgroup { display: grid; gap: 2px; }
+.navlabel { font: 600 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; opacity: .55; padding: 0 10px 6px; }
+aside a.nav { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; text-decoration: none; font-weight: 600; }
+aside a.nav:hover { background: rgba(255,255,255,.06); }
+aside a.nav.active { background: rgba(55,194,182,.16); color: #fff; box-shadow: inset 3px 0 0 #37c2b6; }
+aside a.nav svg { width: 18px; height: 18px; flex: none; opacity: .85; }
+.side-foot { margin-top: auto; font: 12px var(--mono); opacity: .6; padding: 0 10px; }
+.main { min-width: 0; display: flex; flex-direction: column; }
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 28px; padding-right: max(28px, env(safe-area-inset-right, 0px)); border-bottom: 1px solid var(--line); background: var(--surface); position: sticky; top: 0; z-index: 3; }
+.crumbs { font: 500 13px var(--mono); color: var(--fg-2); }
+.crumbs b { color: var(--fg); font-weight: 600; }
+.status { display: flex; align-items: center; gap: 8px; font: 500 12px var(--mono); color: var(--fg-2); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
+.content { padding: 28px; padding-right: max(28px, env(safe-area-inset-right, 0px)); display: block; }
+section[data-page] { display: grid; gap: 22px; max-width: 1180px; padding-bottom: 70px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+h1 { font: 800 28px/1.2 var(--sans); letter-spacing: -.02em; }
+h2 { font: 700 17px/1.3 var(--sans); }
+h3 { font: 700 15px/1.3 var(--sans); }
+p { margin: 0; }
+.sub { color: var(--fg-2); }
+.pagehead { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.btn { font: 700 13.5px var(--sans); padding: 9px 15px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.btn.pri { background: var(--accent); border-color: var(--accent); color: #fff; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.ph { padding: 14px 18px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pb { padding: 18px; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.kpi { padding: 16px 18px; }
+.kpi dt { font: 600 12px var(--sans); color: var(--fg-2); }
+.kpi dd { margin: 6px 0 0; font: 800 28px/1 var(--sans); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.kpi small { font: 500 12px var(--mono); color: var(--fg-2); }
+.pill { font: 700 11.5px var(--sans); padding: 3px 9px; border-radius: 99px; white-space: nowrap; display: inline-block; }
+.lv-high { color: var(--high); background: var(--high-soft); } .lv-moderate { color: var(--mod); background: var(--mod-soft); } .lv-low { color: var(--low); background: var(--low-soft); } .lv-original { color: var(--ok); background: var(--ok-soft); }
+.mono { font-family: var(--mono); }
+
+/* Home */
+.welcome { display: grid; grid-template-columns: 1.4fr 1fr; gap: 22px; }
+.quick { display: grid; gap: 10px; }
+.quick a { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; background: var(--surface-2); }
+.quick a:hover { border-color: var(--accent); }
+
+/* Compare */
+.drop { border: 2px dashed var(--line); border-radius: 12px; padding: 34px; text-align: center; display: grid; gap: 8px; justify-items: center; background: var(--surface-2); }
+.fld { display: grid; gap: 6px; }
+.fld label { font: 700 12px var(--sans); color: var(--fg-2); }
+.fld input, .fld textarea { font: 500 14px var(--sans); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; background: var(--surface-2); color: var(--fg); }
+.fld textarea { min-height: 110px; resize: vertical; }
+.filelist { list-style: none; margin: 0; padding: 0; }
+.filelist li { display: grid; grid-template-columns: auto 1fr auto auto; gap: 12px; align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+.filelist li:last-child { border-bottom: 0; }
+.fi { width: 34px; height: 34px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font: 700 11px var(--mono); }
+.filelist .nm { min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
+.filelist button { border: 0; background: none; color: var(--fg-2); cursor: pointer; font: 600 12px var(--sans); }
+
+/* Results */
+.gauge-wrap { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; }
+.gauge text { font-family: var(--sans); }
+.mbars { display: grid; gap: 14px; }
+.mbar .t { display: flex; justify-content: space-between; font-size: 13px; }
+.mbar .t b { font-variant-numeric: tabular-nums; }
+.mbar .tr { height: 8px; border-radius: 99px; background: var(--line); margin-top: 6px; overflow: hidden; }
+.mbar .tr i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+.hm { overflow-x: auto; }
+.hm table { border-collapse: separate; border-spacing: 4px; }
+.hm th { font: 600 12px var(--mono); color: var(--fg-2); text-align: left; padding: 6px 8px; white-space: nowrap; }
+.hm td { width: 110px; height: 52px; text-align: center; border-radius: 8px; font: 700 14px var(--sans); font-variant-numeric: tabular-nums; }
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.tabs button { font: 700 13px var(--sans); border: 1px solid var(--line); background: var(--surface-2); color: var(--fg-2); padding: 7px 12px; border-radius: 8px; cursor: pointer; }
+.tabs button.on { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.texts { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); }
+.texts > div { background: var(--surface); padding: 16px 18px; min-width: 0; line-height: 1.85; font-size: 14px; }
+.texts mark { background: var(--high-soft); color: var(--high); border-radius: 3px; padding: 0 2px; }
+.plist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.plist li { font: 13px var(--mono); padding: 8px 10px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); overflow-wrap: anywhere; }
+.wt { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.wt td { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.wt td:last-child { text-align: right; font-family: var(--mono); }
+.spark { display: inline-block; height: 6px; border-radius: 3px; background: var(--accent); vertical-align: middle; margin-right: 8px; opacity: .7; }
+table.data { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.data th, table.data td { padding: 12px 18px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.data th { font: 700 12px var(--sans); color: var(--fg-2); background: var(--surface-2); }
+.tw { overflow-x: auto; }
+.formula { font: 600 14px var(--mono); padding: 10px 12px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); color: var(--accent); }
+.avatar { width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font: 800 18px var(--sans); }
+.back { position: fixed; right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); text-decoration: none; font: 700 12px var(--sans); padding: 8px 12px; border-radius: 8px; z-index: 5; }
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; }
+  aside { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px max(16px, env(safe-area-inset-left, 0px)); }
+  .navgroup { display: flex; flex-wrap: wrap; }
+  .navlabel, .side-foot { display: none; }
+  aside a.nav svg { display: none; }
+  .toolbar, .content { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .welcome, .g2, .g3, .texts, .gauge-wrap { grid-template-columns: 1fr; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: no-preference) { .mbar .tr i { animation: g .8s ease-out both; transform-origin: left; } @keyframes g { from { transform: scaleX(0); } } .gauge .arc { animation: d 1s ease-out both; } @keyframes d { from { stroke-dashoffset: 302; } } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <a class="logo" href="#home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="15" height="19" rx="3" fill="none" stroke="#37c2b6" stroke-width="2"/><rect x="10" y="6" width="15" height="19" rx="3" fill="#37c2b6" fill-opacity=".25" stroke="#37c2b6" stroke-width="2"/></svg>Similarity Console</a>
+    <div class="navgroup">
+      <div class="navlabel">Workspace</div>
+      <a class="nav" href="#home" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</a>
+      <a class="nav" href="#compare" data-nav="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>New comparison</a>
+      <a class="nav" href="#results" data-nav="results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Results</a>
+      <a class="nav" href="#history" data-nav="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</a>
+    </div>
+    <div class="navgroup">
+      <div class="navlabel">Project</div>
+      <a class="nav" href="#method" data-nav="method"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4zM8 9h8M8 13h5"/></svg>How it works</a>
+      <a class="nav" href="#team" data-nav="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5.5"/></svg>Team</a>
+    </div>
+    <div class="side-foot">Java backend · port 8080</div>
+  </aside>
+
+  <div class="main">
+    <div class="toolbar"><span class="crumbs">plagiarism / <b id="t5-crumb">overview</b></span><span class="status"><span class="dot"></span>Server online</span></div>
+    <div class="content">
+      <!-- HOME -->
+      <section data-page="home">
+        <div class="pagehead"><div><h1>Overview</h1><p class="sub">Word-frequency plagiarism detection for 2 to 10 documents.</p></div><a class="btn pri" href="#compare">+ New comparison</a></div>
+        <dl class="kpis" style="margin:0" id="t5-homekpi"></dl>
+        <div class="welcome">
+          <div class="panel"><div class="ph"><h2>Latest result</h2><a class="btn" href="#results">Open</a></div><div class="pb gauge-wrap" id="t5-homegauge"></div></div>
+          <div class="panel"><div class="ph"><h2>Quick actions</h2></div><div class="pb quick"><a href="#compare"><span>Upload documents</span><span class="sub">→</span></a><a href="#compare"><span>Load sample documents</span><span class="sub">→</span></a><a href="#history"><span>Browse history</span><span class="sub">→</span></a><a href="#method"><span>How scores are calculated</span><span class="sub">→</span></a></div></div>
+        </div>
+      </section>
+
+      <!-- COMPARE -->
+      <section data-page="compare" hidden>
+        <div class="pagehead"><div><h1>New comparison</h1><p class="sub">2 to 10 .txt documents, max 1 MB each.</p></div></div>
+        <div class="g2">
+          <div style="display:grid;gap:22px;align-content:start">
+            <div class="panel"><div class="pb"><div class="drop"><h2>Drop .txt files here</h2><p class="sub">or</p><div class="row"><button class="btn" type="button">Browse files</button><button class="btn" type="button">Load samples</button></div></div></div></div>
+            <div class="panel"><div class="ph"><h2>Paste text</h2></div><div class="pb" style="display:grid;gap:12px"><div class="fld"><label for="t5-name">Document name</label><input id="t5-name" placeholder="essay.txt"></div><div class="fld"><label for="t5-text">Text</label><textarea id="t5-text" placeholder="Paste the text here"></textarea></div><div><button class="btn" type="button">Add document</button></div></div></div>
+          </div>
+          <div class="panel" style="align-self:start"><div class="ph"><h2>Documents (3)</h2><button class="btn" type="button">Clear all</button></div><ul class="filelist" id="t5-docs"></ul><div class="pb" style="border-top:1px solid var(--line)"><a class="btn pri" href="#results" style="width:100%;justify-content:center">Compare 3 documents</a></div></div>
+        </div>
+      </section>
+
+      <!-- RESULTS -->
+      <section data-page="results" hidden>
+        <div class="pagehead"><div><h1>Results</h1><p class="sub mono" id="t5-report"></p></div><div class="row"><button class="btn" type="button">Download .csv</button><button class="btn pri" type="button">Download report</button></div></div>
+        <dl class="kpis" style="margin:0" id="t5-kpi"></dl>
+        <div class="g2">
+          <div class="panel"><div class="ph"><h2>Most similar pair</h2><span id="t5-toppill"></span></div><div class="pb gauge-wrap" id="t5-gauge"></div></div>
+          <div class="panel"><div class="ph"><h2>Similarity matrix</h2><span class="sub" style="font-size:12px">overall %</span></div><div class="pb hm" id="t5-hm"></div></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><h2>Pair detail</h2><div class="tabs" id="t5-tabs"></div></div>
+          <div id="t5-detail"></div>
+        </div>
+        <div class="g3" id="t5-words"></div>
+      </section>
+
+      <!-- HISTORY -->
+      <section data-page="history" hidden>
+        <div class="pagehead"><div><h1>History</h1><p class="sub">From reports/history.csv, newest first.</p></div></div>
+        <div class="panel tw"><table class="data" id="t5-history"></table></div>
+      </section>
+
+      <!-- METHOD -->
+      <section data-page="method" hidden>
+        <div class="pagehead"><div><h1>How it works</h1><p class="sub">Normalize, count, compare, average.</p></div></div>
+        <div class="g3">
+          <div class="panel"><div class="pb" style="display:grid;gap:10px"><span class="pill lv-low" style="justify-self:start">Frequency</span><h2>Cosine similarity</h2><p class="sub">Compares how often each word is used, treating each document as a vector of word counts.</p><div class="formula">(A·B) / (|A|×|B|)</div></div></div>
+          <div class="panel"><div class="pb" style="display:grid;gap:10px"><span class="pill lv-moderate" style="justify-self:start">Vocabulary</span><h2>Jaccard similarity</h2><p class="sub">Distinct words found in both documents over distinct words in either.</p><div class="formula">|A∩B| / |A∪B|</div></div></div>
+          <div class="panel"><div class="pb" style="display:grid;gap:10px"><span class="pill lv-high" style="justify-self:start">Word order</span><h2>Phrase match</h2><p class="sub">Share of words covered by runs of 4+ words in the same order.</p><div class="formula">covered / total words</div></div></div>
+        </div>
+        <div class="panel tw"><table class="data"><tr><th>Overall = (cosine + Jaccard + phrase) / 3</th><th>Verdict</th></tr><tr><td>60% or more</td><td><span class="pill lv-high">High plagiarism</span></td></tr><tr><td>35% to 60%</td><td><span class="pill lv-moderate">Moderate plagiarism</span></td></tr><tr><td>15% to 35%</td><td><span class="pill lv-low">Low similarity</span></td></tr><tr><td>Below 15%</td><td><span class="pill lv-original">Original</span></td></tr></table></div>
+      </section>
+
+      <!-- TEAM -->
+      <section data-page="team" hidden>
+        <div class="pagehead"><div><h1>Team</h1><p class="sub">Two project tasks each, with the Java concepts behind them.</p></div></div>
+        <div class="g3">
+          <div class="panel"><div class="pb" style="display:grid;gap:10px"><div class="avatar">1</div><h2>Member 1</h2><p class="sub">Reading and normalizing documents</p><div class="row"><span class="pill lv-low">OOP</span><span class="pill lv-low">Exceptions</span><span class="pill lv-high">Threads</span></div></div></div>
+          <div class="panel"><div class="pb" style="display:grid;gap:10px"><div class="avatar">2</div><h2>Member 2</h2><p class="sub">Word frequencies and common phrases</p><div class="row"><span class="pill lv-low">Collections</span><span class="pill lv-low">Comparator</span><span class="pill lv-high">N-grams</span></div></div></div>
+          <div class="panel"><div class="pb" style="display:grid;gap:10px"><div class="avatar">3</div><h2>Member 3</h2><p class="sub">Similarity percentages and reports</p><div class="row"><span class="pill lv-low">File I/O</span><span class="pill lv-high">Cosine</span><span class="pill lv-high">Streams</span></div></div></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<a class="back" href="../index.html">← All templates</a>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  var S = window.SAMPLE, $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); };
+  var short = function (v) { return v.replace(" (no significant similarity)", ""); };
+  var doc = function (n) { return S.documents.filter(function (d) { return d.name === n; })[0]; };
+  var top = S.results[0];
+
+  function gauge(r) {
+    var C = 2 * Math.PI * 48, off = C * (1 - r.overall / 100), lvl = verdictLevel(r.overall);
+    var col = { high: "var(--high)", moderate: "var(--mod)", low: "var(--low)", original: "var(--ok)" }[lvl];
+    var bar = function (l, v) { return '<div class="mbar"><div class="t"><span>' + l + "</span><b>" + v.toFixed(2) + '%</b></div><div class="tr"><i style="width:' + v + '%"></i></div></div>'; };
+    return '<svg class="gauge" width="140" height="140" viewBox="0 0 120 120" role="img" aria-label="Overall ' + r.overall.toFixed(2) + '%"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--line)" stroke-width="12"/>' +
+      '<circle class="arc" cx="60" cy="60" r="48" fill="none" stroke="' + col + '" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 60 60)"/>' +
+      '<text x="60" y="62" text-anchor="middle" font-size="22" font-weight="800" fill="var(--fg)">' + r.overall.toFixed(1) + '%</text><text x="60" y="80" text-anchor="middle" font-size="10" fill="var(--fg-2)">overall</text></svg>' +
+      '<div style="display:grid;gap:12px;min-width:0"><h3 style="overflow-wrap:anywhere">' + esc(r.documentA) + " vs " + esc(r.documentB) + '</h3><div class="mbars">' + bar("Cosine", r.cosine) + bar("Jaccard", r.jaccard) + bar("Phrase match", r.phraseMatch) + "</div></div>";
+  }
+  var kpis = [["Documents", S.documents.length, "uploaded"], ["Pairs compared", S.summary.pairs, "n(n−1)/2"], ["Average similarity", S.summary.average.toFixed(2) + "%", "all pairs"], ["Flagged pairs", S.summary.flagged, "35% or more"]]
+    .map(function (k) { return '<div class="panel kpi"><dt>' + k[0] + "</dt><dd>" + k[1] + "</dd><small>" + k[2] + "</small></div>"; }).join("");
+  $("t5-kpi").innerHTML = kpis;
+  $("t5-homekpi").innerHTML = [["Comparisons run", S.history.length, "history.csv"], ["Highest match", top.overall.toFixed(2) + "%", "latest run"], ["Documents", S.documents.length, "latest run"], ["Tests passing", "36", "PlagiarismTests"]]
+    .map(function (k) { return '<div class="panel kpi"><dt>' + k[0] + "</dt><dd>" + k[1] + "</dd><small>" + k[2] + "</small></div>"; }).join("");
+  $("t5-homegauge").innerHTML = gauge(top);
+  $("t5-gauge").innerHTML = gauge(top);
+  $("t5-toppill").innerHTML = '<span class="pill lv-' + verdictLevel(top.overall) + '">' + esc(short(top.verdict)) + "</span>";
+  $("t5-report").textContent = S.reportName;
+
+  $("t5-docs").innerHTML = S.documents.map(function (d) {
+    return '<li><span class="fi">TXT</span><span><span class="nm">' + esc(d.name) + '</span><br><span class="sub mono" style="font-size:12px">' + d.totalWords + " words · " + d.uniqueKeywords + ' keywords</span></span><span></span><button type="button">Remove</button></li>';
+  }).join("");
+
+  var names = S.documents.map(function (d) { return d.name; });
+  $("t5-hm").innerHTML = "<table><tr><th></th>" + names.map(function (n) { return "<th>" + esc(n) + "</th>"; }).join("") + "</tr>" +
+    S.matrix.map(function (row, i) {
+      return "<tr><th>" + esc(names[i]) + "</th>" + row.map(function (v, j) {
+        return i === j ? '<td style="background:var(--surface-2);color:var(--fg-2)">—</td>' : '<td class="lv-' + verdictLevel(v) + '">' + v.toFixed(1) + "%</td>";
+      }).join("") + "</tr>";
+    }).join("") + "</table>";
+
+  function detail(i) {
+    var r = S.results[i];
+    document.querySelectorAll("#t5-tabs button").forEach(function (b, k) { b.classList.toggle("on", k === i); });
+    $("t5-detail").innerHTML = '<div class="texts"><div><h3 style="margin-bottom:6px">' + esc(r.documentA) + "</h3>" + markCopied(doc(r.documentA).text, r.commonPhrases) + '</div><div><h3 style="margin-bottom:6px">' + esc(r.documentB) + "</h3>" + markCopied(doc(r.documentB).text, r.commonPhrases) + "</div></div>" +
+      '<div class="pb g2" style="border-top:1px solid var(--line)"><div style="display:grid;gap:8px;align-content:start"><h3>Common phrases (' + r.commonPhrases.length + ")</h3>" + (r.commonPhrases.length ? '<ul class="plist">' + r.commonPhrases.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>" : '<p class="sub">No phrases of 4+ words in common.</p>') + "</div>" +
+      '<div style="display:grid;gap:8px;align-content:start"><h3>Common words (' + r.commonWordCount + ')</h3><table class="wt"><tr><td class="sub">word</td><td class="sub">A / B</td></tr>' + r.commonWords.slice(0, 8).map(function (w) { return "<tr><td>" + esc(w.word) + "</td><td>" + w.countA + " / " + w.countB + "</td></tr>"; }).join("") + "</table></div></div>";
+  }
+  $("t5-tabs").innerHTML = S.results.map(function (r, i) { return '<button type="button">' + esc(r.documentA.replace(".txt", "")) + " × " + esc(r.documentB.replace(".txt", "")) + " · " + r.overall.toFixed(1) + "%</button>"; }).join("");
+  document.querySelectorAll("#t5-tabs button").forEach(function (b, i) { b.addEventListener("click", function () { detail(i); }); });
+  detail(0);
+
+  $("t5-words").innerHTML = S.documents.map(function (d) {
+    var max = d.topWords[0].count;
+    return '<div class="panel"><div class="ph"><h2>' + esc(d.name) + '</h2><span class="sub mono" style="font-size:12px">top words</span></div><div class="pb"><table class="wt">' +
+      d.topWords.slice(0, 6).map(function (w) { return '<tr><td><span class="spark" style="width:' + (w.count / max * 60) + 'px"></span>' + esc(w.word) + "</td><td>" + w.count + "</td></tr>"; }).join("") + "</table></div></div>";
+  }).join("");
+
+  $("t5-history").innerHTML = "<tr><th>Date</th><th>Report</th><th>Docs</th><th>Most similar pair</th><th>Highest</th><th>Verdict</th></tr>" + S.history.map(function (h) {
+    var v = parseFloat(h.highestSimilarity);
+    return "<tr><td>" + esc(h.date) + '</td><td class="mono sub">' + esc(h.reportName) + "</td><td>" + h.documentCount + "</td><td>" + esc(h.mostSimilarPair) + "</td><td><b>" + v.toFixed(2) + '%</b></td><td><span class="pill lv-' + verdictLevel(v) + '">' + esc(short(h.verdict)) + "</span></td></tr>";
+  }).join("");
+
+  var crumbs = { home: "overview", compare: "new comparison", results: "results", history: "history", method: "how it works", team: "team" };
+  function crumb() { $("t5-crumb").textContent = crumbs[(location.hash || "#home").slice(1)] || "overview"; }
+  window.addEventListener("hashchange", crumb);
+  startRouter("home"); crumb();
+})();
+</script>
+</body>
+</html>

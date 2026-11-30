@@ -1,0 +1,127 @@
+<title>Plagiarism Checker Redesigns</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a contact sheet. Each template gets a full-width row: a live scaled
+   preview and its idea in one line. White only, as requested. */
+:root {
+  --bg: #ffffff;
+  --fg: #111114;
+  --mute: #6f6f79;
+  --line: #e6e6ec;
+  --soft: #f6f6f9;
+  --display: "Bricolage Grotesque", system-ui, sans-serif;
+  --mono: "DM Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+body { background: linear-gradient(180deg, #eef3ff 0%, #fdf0f6 60%, #fff8dc 100%); background-attachment: fixed; color: var(--fg); font: 400 16px/1.55 var(--display); }
+.t { background: #fff; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); padding-block: 48px 90px; display: grid; gap: 34px; }
+h1, h2 { margin: 0; text-wrap: balance; }
+h1 { font: 800 clamp(36px, 6vw, 76px)/0.95 var(--display); letter-spacing: -.04em; }
+h2 { font: 700 clamp(26px, 3vw, 36px)/1 var(--display); letter-spacing: -.03em; }
+p { margin: 0; }
+.label { font: 500 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+.intro { display: grid; gap: 16px; max-width: 780px; }
+.intro p { font-size: 18px; color: #44444e; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips span { font: 500 12px var(--mono); border: 1px solid var(--line); padding: 4px 10px; border-radius: 99px; }
+.t { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0; border: 1px solid var(--fg); }
+.shot { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-right: 1px solid var(--fg); background: var(--soft); max-width: 100%; }
+.shot iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; pointer-events: none; }
+.spec { padding: 26px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+.idea { font-size: 17px; }
+.spec ul { margin: 0; padding-left: 18px; color: #44444e; display: grid; gap: 4px; font-size: 15px; }
+.meta { font: 400 13px var(--mono); color: var(--mute); }
+.sw { display: flex; gap: 4px; }
+.sw i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); display: block; }
+.open { justify-self: start; font: 600 15px var(--display); text-decoration: none; background: var(--fg); color: #fff; padding: 11px 18px; }
+.open:focus-visible { outline: 2px solid #ff2d87; outline-offset: 3px; }
+.old { border-top: 1px solid var(--line); padding-top: 22px; display: grid; gap: 10px; }
+.old div { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.old a { color: var(--fg); font: 500 14px var(--mono); }
+@media (max-width: 860px) { .t { grid-template-columns: 1fr; } .shot { border-right: 0; border-bottom: 1px solid var(--fg); } }
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <span class="label">Round 2 · light theme, full colour</span>
+    <h1>Five ideas, each built from the project itself</h1>
+    <p>Every template turns one part of how the checker works into the whole look of the site. Each is a clickable mockup with the same six pages and real output from the Java backend. Hover and drag things; most of the visuals react.</p>
+    <div class="chips"><span>Home</span><span>Compare</span><span>Results</span><span>History</span><span>How it works</span><span>Team</span></div>
+  </header>
+
+  <article class="t">
+    <div class="shot"><iframe src="t1-overprint.html#home" title="Overprint preview" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="spec">
+      <span class="label">Template 1</span><h2>Overprint</h2>
+      <p class="idea">Documents are printing inks. Overlap two and the shared words turn dark: the Jaccard set, drawn literally.</p>
+      <ul><li>Word Venn diagram built from the real vocabularies</li><li>Hover a word to find it in both texts</li><li>Crop marks, colour bars, CMYK overprint</li></ul>
+      <span class="meta">Syne · Instrument Sans · Azeret Mono</span>
+      <div class="sw"><i style="background:#00a3e0"></i><i style="background:#ff2d87"></i><i style="background:#ffd400"></i><i style="background:#111114"></i></div>
+      <a class="open" href="t1-overprint.html">Open Overprint →</a>
+    </div>
+  </article>
+
+  <article class="t">
+    <div class="shot"><iframe src="t2-spectrum.html#home" title="Spectrum preview" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="spec">
+      <span class="label">Template 2</span><h2>Spectrum</h2>
+      <p class="idea">Word counts become an audio spectrum. One document plays up, the other mirrors down, and copied text shows up as matching peaks.</p>
+      <ul><li>Mirrored frequency chart of every word</li><li>LED level meters for each score</li><li>Graph-paper background, signal-chain "How it works"</li></ul>
+      <span class="meta">Red Hat Display · Red Hat Mono</span>
+      <div class="sw"><i style="background:#ff5000"></i><i style="background:#4a2ee0"></i><i style="background:#17171c"></i><i style="background:#f0f0f4"></i></div>
+      <a class="open" href="t2-spectrum.html">Open Spectrum →</a>
+    </div>
+  </article>
+
+  <article class="t">
+    <div class="shot"><iframe src="t3-word-dna.html#home" title="Word DNA preview" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="spec">
+      <span class="label">Template 3</span><h2>Word DNA</h2>
+      <p class="idea">Each document is read as a strand of words. Copied phrases are aligned between strands like matching genes, under a scanner laser.</p>
+      <ul><li>Sequence alignment drawn word by word</li><li>Hover a red band to find the phrase in the texts</li><li>Animated 4-word n-gram window, barcode tickets</li></ul>
+      <span class="meta">Sora · DM Mono · Libre Barcode</span>
+      <div class="sw"><i style="background:#0d0d10"></i><i style="background:#ff1f3d"></i><i style="background:#f6f6f9"></i></div>
+      <a class="open" href="t3-word-dna.html">Open Word DNA →</a>
+    </div>
+  </article>
+
+  <article class="t">
+    <div class="shot"><iframe src="t4-carbon-copy.html#home" title="Carbon Copy preview" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="spec">
+      <span class="label">Template 4</span><h2>Carbon Copy</h2>
+      <p class="idea">Typed sheets with carbon paper underneath. Lift the top sheet and only the copied words have pressed through in blue.</p>
+      <ul><li>Drag a slider to lift the top page</li><li>Findings as a typed memo, history as index cards</li><li>Folder-tab navigation, routing slip for the team</li></ul>
+      <span class="meta">Instrument Serif · Courier Prime · Schibsted Grotesk</span>
+      <div class="sw"><i style="background:#2b31a6"></i><i style="background:#16161b"></i><i style="background:#d8323c"></i><i style="background:#f5f5f7"></i></div>
+      <a class="open" href="t4-carbon-copy.html">Open Carbon Copy →</a>
+    </div>
+  </article>
+
+  <article class="t">
+    <div class="shot"><iframe src="t5-cut-paste.html#home" title="Cut and Paste preview" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="spec">
+      <span class="label">Template 5</span><h2>Cut &amp; Paste</h2>
+      <p class="idea">A ransom-note collage. The copied phrases are cut-out clippings taped to an evidence table, and you can drag them around.</p>
+      <ul><li>Ransom-letter headings in mixed fonts</li><li>Draggable clippings of every copied phrase</li><li>Torn-paper score strips, taped notes for history</li></ul>
+      <span class="meta">Abril Fatface · Archivo Black · Bungee · Space Mono</span>
+      <div class="sw"><i style="background:#121212"></i><i style="background:#e5372a"></i><i style="background:#2a55e5"></i><i style="background:#ffd84d"></i><i style="background:#ffb3c7"></i></div>
+      <a class="open" href="t5-cut-paste.html">Open Cut &amp; Paste →</a>
+    </div>
+  </article>
+
+  <div class="old">
+    <span class="label">Round 1 (kept for reference)</span>
+    <div><a href="round-1/t1-marking-desk.html">Marking Desk</a><a href="round-1/t2-case-file.html">Case File</a><a href="round-1/t3-swiss-grid.html">Swiss Grid</a><a href="round-1/t4-highlighter.html">Highlighter</a><a href="round-1/t5-console.html">Similarity Console</a></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  function fit() { document.querySelectorAll(".shot").forEach(function (s) { s.querySelector("iframe").style.transform = "scale(" + (s.clientWidth / 1280) + ")"; }); }
+  window.addEventListener("resize", fit);
+  fit();
+})();
+</script>

@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Case File</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: a forensic case file. Every document is an exhibit, every match is
+   evidence tagged in amber. Deliberately dark, single look. */
+:root {
+  --bg: #0e1621;
+  --panel: #152030;
+  --panel-2: #1b2a3d;
+  --line: #2a3b52;
+  --fg: #e4eaf2;
+  --fg-dim: #8c9db3;
+  --amber: #f0a73a;
+  --amber-bg: rgba(240,167,58,.16);
+  --cyan: #5cc8e0;
+  --red: #ff6b5e;
+  --green: #5fd39a;
+  --head: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+section[data-page] > *, .g2 > *, .g3 > *, .welcome > *, .cols > *, .two > *, .intake > *, .hero > * { min-width: 0; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.6 var(--body); min-height: 100vh; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.casebar { border-bottom: 1px solid var(--line); background: #0a1119; }
+.casebar .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; padding-block: 8px; font: 500 12px var(--mono); color: var(--fg-dim); letter-spacing: .04em; }
+.casebar b { color: var(--amber); font-weight: 600; }
+header.top { border-bottom: 1px solid var(--line); position: sticky; top: env(safe-area-inset-top, 0px); background: rgba(14,22,33,.94); backdrop-filter: blur(6px); z-index: 4; }
+header.top .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-block: 14px; }
+.brand { font: 700 24px/1 var(--head); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; display: flex; gap: 10px; align-items: center; }
+.brand i { width: 14px; height: 14px; border: 2px solid var(--amber); transform: rotate(45deg); display: inline-block; }
+nav.main { display: flex; flex-wrap: wrap; gap: 2px; }
+nav.main a { font: 600 15px var(--head); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; color: var(--fg-dim); padding: 6px 12px; border: 1px solid transparent; }
+nav.main a:hover { color: var(--fg); }
+nav.main a.active { color: var(--bg); background: var(--amber); }
+h1, h2, h3 { font-family: var(--head); text-transform: uppercase; letter-spacing: .03em; margin: 0; text-wrap: balance; line-height: 1.05; }
+h1 { font-size: clamp(40px, 6vw, 72px); font-weight: 700; }
+h2 { font-size: 30px; font-weight: 600; }
+h3 { font-size: 21px; font-weight: 600; }
+.label { overflow-wrap: anywhere; font: 500 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--cyan); }
+.dim { color: var(--fg-dim); }
+.lead { font-size: 17px; max-width: 60ch; color: var(--fg-dim); margin: 0; }
+section[data-page] { padding-block: 44px 90px; display: grid; gap: 36px; }
+.btn { font: 600 16px var(--head); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border: 1px solid var(--amber); background: var(--amber); color: #1a1205; cursor: pointer; }
+.btn.line { background: transparent; color: var(--fg); border-color: var(--line); }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.panel { background: var(--panel); border: 1px solid var(--line); }
+.panel-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); font: 500 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--fg-dim); flex-wrap: wrap; }
+.panel-b { padding: 18px; }
+
+/* Home */
+.hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; }
+.scan { font: 14px/1.9 var(--mono); color: var(--fg-dim); }
+.scan mark { background: var(--amber-bg); color: var(--amber); box-shadow: inset 0 -1px 0 var(--amber); }
+.tagrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.tag { font: 600 11px var(--mono); letter-spacing: .1em; padding: 3px 8px; border: 1px solid var(--amber); color: var(--amber); }
+.tag.c { border-color: var(--cyan); color: var(--cyan); }
+.proc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.proc div { background: var(--panel); padding: 20px; display: grid; gap: 6px; align-content: start; }
+.proc .n { font: 600 12px var(--mono); color: var(--amber); }
+
+/* Compare */
+.intake { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.drop { border: 1px dashed var(--fg-dim); padding: 40px 20px; text-align: center; display: grid; gap: 10px; justify-items: center; background: repeating-linear-gradient(45deg, transparent 0 12px, rgba(255,255,255,.015) 12px 24px); }
+.field { display: grid; gap: 6px; }
+.field input, .field textarea { background: var(--bg); border: 1px solid var(--line); color: var(--fg); font: 14px var(--mono); padding: 10px 12px; }
+.field textarea { min-height: 120px; resize: vertical; }
+.exhibits { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; background: var(--line); }
+.exhibit { background: var(--panel); display: grid; grid-template-columns: auto 1fr auto auto; gap: 14px; align-items: center; padding: 12px 16px; }
+.exhibit .ex { font: 600 12px var(--mono); color: var(--bg); background: var(--cyan); padding: 3px 7px; }
+.exhibit .nm { font: 500 14px var(--mono); min-width: 0; overflow-wrap: anywhere; }
+.exhibit button { background: none; border: 0; color: var(--fg-dim); font: 12px var(--mono); cursor: pointer; }
+
+/* Results */
+.verdict { display: grid; grid-template-columns: auto 1fr; gap: 0; border: 1px solid var(--red); }
+.verdict .v { background: var(--red); color: #1b0805; padding: 20px 26px; display: grid; align-content: center; }
+.verdict .v b { font: 700 64px/1 var(--head); font-variant-numeric: tabular-nums; }
+.verdict .v span { font: 600 13px var(--mono); letter-spacing: .14em; }
+.verdict .t { padding: 20px 26px; display: grid; gap: 8px; align-content: center; background: rgba(255,107,94,.07); }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.stats div { background: var(--panel); padding: 16px; }
+.stats dt { font: 500 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--fg-dim); }
+.stats dd { margin: 6px 0 0; font: 600 34px/1 var(--head); font-variant-numeric: tabular-nums; }
+.heat { display: grid; gap: 4px; overflow-x: auto; }
+.heat .r { display: grid; grid-template-columns: 150px repeat(3, minmax(80px, 1fr)); gap: 4px; }
+.heat .c { padding: 14px 8px; text-align: center; font: 600 14px var(--mono); font-variant-numeric: tabular-nums; }
+.heat .h { font: 500 12px var(--mono); color: var(--fg-dim); text-align: left; padding: 14px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.evidence { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); }
+.evidence div { background: var(--panel-2); padding: 14px 16px; }
+.meter { height: 4px; background: var(--line); margin-top: 8px; }
+.meter i { display: block; height: 100%; background: var(--amber); }
+.evidence b { font: 600 28px var(--head); font-variant-numeric: tabular-nums; }
+.side { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); }
+.side > div { background: var(--panel); padding: 16px 18px; min-width: 0; font: 13.5px/1.9 var(--mono); color: var(--fg-dim); }
+.side mark { background: var(--amber-bg); color: var(--amber); }
+.phr { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.phr li { font: 13px var(--mono); padding: 6px 10px; border-left: 2px solid var(--amber); background: var(--panel-2); overflow-wrap: anywhere; }
+.lv-high { color: var(--red); } .lv-moderate { color: var(--amber); } .lv-low, .lv-original { color: var(--green); }
+.chip { font: 600 11px var(--mono); letter-spacing: .1em; padding: 3px 8px; border: 1px solid currentColor; text-transform: uppercase; white-space: nowrap; }
+.freq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.fbar { display: grid; grid-template-columns: 90px 1fr 26px; gap: 8px; align-items: center; font: 13px var(--mono); }
+.fbar i { height: 8px; background: var(--cyan); display: block; }
+
+/* tables */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font: 13.5px var(--mono); font-variant-numeric: tabular-nums; }
+th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-weight: 500; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--fg-dim); background: var(--panel); }
+tbody tr:hover { background: var(--panel); }
+
+/* Method & team */
+.cards3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.formula { font: 500 15px var(--mono); color: var(--amber); padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); }
+.thresholds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.thresholds div { background: var(--panel); padding: 16px; }
+.thresholds b { font: 700 28px var(--head); display: block; }
+.agent { display: grid; gap: 10px; }
+.agent .badge { width: 52px; height: 52px; border: 1px solid var(--amber); display: grid; place-items: center; font: 700 24px var(--head); color: var(--amber); }
+.agent ul { margin: 0; padding-left: 18px; color: var(--fg-dim); }
+
+footer { border-top: 1px solid var(--line); padding-block: 18px; font: 12px var(--mono); color: var(--fg-dim); }
+.back { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); background: var(--amber); color: #1a1205; text-decoration: none; font: 600 12px var(--mono); padding: 8px 12px; z-index: 5; }
+@media (max-width: 860px) {
+  .hero, .intake, .side, .cards3, .freq { grid-template-columns: 1fr; }
+  .proc, .evidence { grid-template-columns: 1fr; }
+  .stats, .thresholds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .verdict { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) { .exhibit { grid-template-columns: auto 1fr auto; } .exhibit .sz { display: none; } }
+@media (prefers-reduced-motion: no-preference) { .meter i, .fbar i { animation: grow .8s ease-out both; transform-origin: left; } @keyframes grow { from { transform: scaleX(0); } } }
+</style>
+</head>
+<body>
+<div class="casebar"><div class="wrap"><span>CASE <b id="t2-case">PLG-2026-0007</b></span><span>ENGINE: Java 17+ / com.sun.net.httpserver</span><span>STATUS: <b>OPEN</b></span></div></div>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#home"><i></i>Copy Forensics</a>
+  <nav class="main" aria-label="Main">
+    <a href="#home" data-nav="home">Brief</a>
+    <a href="#compare" data-nav="compare">Intake</a>
+    <a href="#results" data-nav="results">Findings</a>
+    <a href="#history" data-nav="history">Case log</a>
+    <a href="#method" data-nav="method">Method</a>
+    <a href="#team" data-nav="team">Team</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <!-- HOME -->
+  <section data-page="home">
+    <div class="hero">
+      <div style="display:grid;gap:18px">
+        <span class="label">Word-frequency plagiarism analysis</span>
+        <h1>Every copied phrase leaves evidence.</h1>
+        <p class="lead">Submit two to ten documents as exhibits. The Java engine fingerprints each one by word frequency, cross-examines every pair and tags the phrases they share.</p>
+        <div class="row"><a class="btn" href="#compare">Open a case</a><a class="btn line" href="#method">Read the method</a></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><span>Exhibit B · copied.txt</span><span class="lv-high">74.65% match</span></div>
+        <div class="panel-b scan">The water cycle explains <mark>how water moves continuously between the Earth and the atmosphere! Heat from the sun</mark> makes the <mark>water in oceans, lakes and rivers evaporate and rise as vapour.</mark>
+          <div class="tagrow"><span class="tag">8 phrases</span><span class="tag">45 shared words</span><span class="tag c">cosine 85.36</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="proc">
+      <div><span class="n">01 / INTAKE</span><h3>Collect exhibits</h3><span class="dim">Upload .txt files, paste text or load the sample set.</span></div>
+      <div><span class="n">02 / ANALYSIS</span><h3>Cross-examine</h3><span class="dim">Cosine, Jaccard and phrase match for every pair.</span></div>
+      <div><span class="n">03 / FINDINGS</span><h3>File the report</h3><span class="dim">Verdict, tagged phrases and a .txt / .csv report.</span></div>
+    </div>
+  </section>
+
+  <!-- COMPARE -->
+  <section data-page="compare" hidden>
+    <div style="display:grid;gap:10px"><span class="label">Intake</span><h1>Log the exhibits</h1><p class="lead">Two to ten plain-text documents, up to 1 MB each.</p></div>
+    <div class="intake">
+      <div class="panel"><div class="panel-h"><span>New exhibit</span></div><div class="panel-b" style="display:grid;gap:16px">
+        <div class="drop"><h3>Drop .txt files</h3><span class="dim">or</span><button class="btn line" type="button">Browse</button></div>
+        <div class="field"><label class="label" for="t2-name">Exhibit name</label><input id="t2-name" placeholder="essay.txt"></div>
+        <div class="field"><label class="label" for="t2-text">Paste text</label><textarea id="t2-text" placeholder="Paste document text"></textarea></div>
+        <div><button class="btn line" type="button">Add exhibit</button></div>
+      </div></div>
+      <div class="panel" style="align-self:start"><div class="panel-h"><span>Logged exhibits (3/10)</span><button class="btn line" type="button" style="padding:4px 10px;font-size:13px">Load samples</button></div>
+        <ul class="exhibits" id="t2-docs"></ul>
+        <div class="panel-b row"><a class="btn" href="#results">Run analysis</a><button class="btn line" type="button">Clear</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section data-page="results" hidden>
+    <div style="display:grid;gap:10px"><span class="label">Findings · <span id="t2-report"></span></span><h1>Case findings</h1></div>
+    <div class="verdict"><div class="v"><b id="t2-top"></b><span>HIGHEST MATCH</span></div><div class="t"><span class="chip lv-high" style="justify-self:start">High plagiarism</span><h2 id="t2-pairname"></h2><span class="dim">Flagged at 35% or more. Download the full case report below.</span><div class="row"><button class="btn" type="button">Report .txt</button><button class="btn line" type="button">Table .csv</button></div></div></div>
+    <dl class="stats" id="t2-stats" style="margin:0"></dl>
+    <div class="panel"><div class="panel-h"><span>Similarity matrix</span><span>overall %</span></div><div class="panel-b heat" id="t2-heat"></div></div>
+    <div id="t2-pairs" style="display:grid;gap:20px"></div>
+    <div class="panel"><div class="panel-h"><span>Word fingerprints</span><span>top words, stop words removed</span></div><div class="panel-b freq" id="t2-freq"></div></div>
+  </section>
+
+  <!-- HISTORY -->
+  <section data-page="history" hidden>
+    <div style="display:grid;gap:10px"><span class="label">reports/history.csv</span><h1>Case log</h1><p class="lead">Every analysis the server has run, newest first.</p></div>
+    <div class="tablewrap"><table id="t2-history"></table></div>
+  </section>
+
+  <!-- METHOD -->
+  <section data-page="method" hidden>
+    <div style="display:grid;gap:10px"><span class="label">Method</span><h1>How the evidence is weighed</h1><p class="lead">Each document is lower-cased, stripped of punctuation and stop words, then counted. Three tests run on every pair.</p></div>
+    <div class="cards3">
+      <div class="panel"><div class="panel-h"><span>Test 1</span><span>frequency</span></div><div class="panel-b" style="display:grid;gap:10px"><h3>Cosine similarity</h3><span class="dim">Same words used about as often?</span><div class="formula">(A·B) / (|A|·|B|)</div></div></div>
+      <div class="panel"><div class="panel-h"><span>Test 2</span><span>vocabulary</span></div><div class="panel-b" style="display:grid;gap:10px"><h3>Jaccard similarity</h3><span class="dim">Share of distinct words found in both.</span><div class="formula">|A∩B| / |A∪B|</div></div></div>
+      <div class="panel"><div class="panel-h"><span>Test 3</span><span>word order</span></div><div class="panel-b" style="display:grid;gap:10px"><h3>Phrase match</h3><span class="dim">Coverage by runs of 4+ words in the same order.</span><div class="formula">covered / total words</div></div></div>
+    </div>
+    <h2>Overall = average of the three</h2>
+    <div class="thresholds"><div><b class="lv-high">≥ 60%</b>High plagiarism</div><div><b class="lv-moderate">35–60%</b>Moderate</div><div><b class="lv-low">15–35%</b>Low similarity</div><div><b class="lv-original">&lt; 15%</b>Original</div></div>
+  </section>
+
+  <!-- TEAM -->
+  <section data-page="team" hidden>
+    <div style="display:grid;gap:10px"><span class="label">Investigators</span><h1>The team</h1></div>
+    <div class="cards3">
+      <div class="panel"><div class="panel-b agent"><div class="badge">01</div><h3>Member 1</h3><span class="dim">Reading and normalizing documents</span><ul><li>OOP, static block, Strings</li><li>Custom checked exception</li><li>Thread pool, synchronized</li></ul></div></div>
+      <div class="panel"><div class="panel-b agent"><div class="badge">02</div><h3>Member 2</h3><span class="dim">Word frequencies and phrases</span><ul><li>HashMap, TreeMap, HashSet</li><li>Comparator, lambdas</li><li>N-gram phrase matching</li></ul></div></div>
+      <div class="panel"><div class="panel-b agent"><div class="badge">03</div><h3>Member 3</h3><span class="dim">Similarity and reports</span><ul><li>Cosine and Jaccard</li><li>Stream API</li><li>File and CSV output</li></ul></div></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">Plagiarism Detection Using Word Frequency · Java backend</div></footer>
+<a class="back" href="../index.html">← All templates</a>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  var S = window.SAMPLE, $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); };
+  var short = function (v) { return v.replace(" plagiarism", "").replace(" (no significant similarity)", "").replace(" similarity", ""); };
+  var doc = function (n) { return S.documents.filter(function (d) { return d.name === n; })[0]; };
+  var ex = function (n) { return String.fromCharCode(65 + S.documents.indexOf(doc(n))); };
+
+  $("t2-docs").innerHTML = S.documents.map(function (d, i) {
+    return '<li class="exhibit"><span class="ex">EX-' + String.fromCharCode(65 + i) + '</span><span class="nm">' + esc(d.name) + '</span><span class="sz dim" style="font:12px var(--mono)">' + d.totalWords + ' words</span><button type="button">remove</button></li>';
+  }).join("");
+
+  var top = S.results[0];
+  $("t2-report").textContent = S.reportName;
+  $("t2-top").textContent = top.overall.toFixed(2) + "%";
+  $("t2-pairname").textContent = "Exhibit " + ex(top.documentA) + " vs exhibit " + ex(top.documentB) + ": " + top.documentA + " / " + top.documentB;
+  $("t2-stats").innerHTML = [["Exhibits", S.documents.length], ["Pairs examined", S.summary.pairs], ["Average", S.summary.average.toFixed(2) + "%"], ["Flagged", S.summary.flagged]]
+    .map(function (s) { return "<div><dt>" + s[0] + "</dt><dd>" + s[1] + "</dd></div>"; }).join("");
+
+  var names = S.documents.map(function (d) { return d.name; });
+  var heatColor = function (v) { return "rgba(240,167,58," + (0.08 + v / 100 * 0.8).toFixed(2) + ")"; };
+  $("t2-heat").innerHTML = '<div class="r"><div class="h"></div>' + names.map(function (n, i) { return '<div class="h" style="text-align:center">EX-' + String.fromCharCode(65 + i) + "</div>"; }).join("") + "</div>" +
+    S.matrix.map(function (row, i) {
+      return '<div class="r"><div class="h">EX-' + String.fromCharCode(65 + i) + " " + esc(names[i]) + "</div>" + row.map(function (v, j) {
+        return i === j ? '<div class="c" style="background:var(--panel-2);color:var(--fg-dim)">—</div>' : '<div class="c" style="background:' + heatColor(v) + ";color:" + (v > 50 ? "#1a1205" : "var(--fg)") + '">' + v.toFixed(2) + "</div>";
+      }).join("") + "</div>";
+    }).join("");
+
+  $("t2-pairs").innerHTML = S.results.map(function (r, idx) {
+    var lvl = verdictLevel(r.overall);
+    var m = function (l, v) { return "<div><span class=\"label\" style=\"color:var(--fg-dim)\">" + l + "</span><br><b>" + v.toFixed(2) + '%</b><div class="meter"><i style="width:' + v + '%"></i></div></div>'; };
+    var body = idx === 0 ? '<div class="side"><div><div class="label" style="margin-bottom:6px">EX-' + ex(r.documentA) + " " + esc(r.documentA) + "</div>" + markCopied(doc(r.documentA).text, r.commonPhrases) + '</div><div><div class="label" style="margin-bottom:6px">EX-' + ex(r.documentB) + " " + esc(r.documentB) + "</div>" + markCopied(doc(r.documentB).text, r.commonPhrases) + "</div></div>" +
+      '<div class="panel-b" style="display:grid;gap:10px"><span class="label">Tagged phrases (' + r.commonPhrases.length + ')</span><ul class="phr">' + r.commonPhrases.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></div>" : "";
+    return '<div class="panel"><div class="panel-h"><span>EX-' + ex(r.documentA) + " × EX-" + ex(r.documentB) + " · " + esc(r.documentA) + " vs " + esc(r.documentB) + '</span><span class="chip lv-' + lvl + '">' + r.overall.toFixed(2) + "% " + short(r.verdict) + "</span></div>" +
+      '<div class="evidence">' + m("Cosine", r.cosine) + m("Jaccard", r.jaccard) + m("Phrase match", r.phraseMatch) + "</div>" + body + "</div>";
+  }).join("");
+
+  $("t2-freq").innerHTML = S.documents.map(function (d, i) {
+    var max = d.topWords[0].count;
+    return '<div style="display:grid;gap:6px"><span class="label">EX-' + String.fromCharCode(65 + i) + " " + esc(d.name) + "</span>" +
+      d.topWords.slice(0, 6).map(function (w) { return '<div class="fbar"><span>' + esc(w.word) + '</span><i style="width:' + (w.count / max * 100) + '%"></i><span class="dim">' + w.count + "</span></div>"; }).join("") + "</div>";
+  }).join("");
+
+  $("t2-history").innerHTML = "<thead><tr><th>Date</th><th>Report</th><th>Exhibits</th><th>Top pair</th><th>Match</th><th>Verdict</th></tr></thead><tbody>" +
+    S.history.map(function (h) {
+      var v = parseFloat(h.highestSimilarity), lvl = verdictLevel(v);
+      return "<tr><td>" + esc(h.date) + '</td><td class="dim">' + esc(h.reportName) + "</td><td>" + h.documentCount + "</td><td>" + esc(h.mostSimilarPair) + '</td><td class="lv-' + lvl + '">' + v.toFixed(2) + '%</td><td><span class="chip lv-' + lvl + '">' + esc(short(h.verdict)) + "</span></td></tr>";
+    }).join("") + "</tbody>";
+
+  startRouter("home");
+})();
+</script>
+</body>
+</html>
