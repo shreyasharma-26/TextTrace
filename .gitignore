@@ -1,0 +1,16 @@
+# Compiled Java classes
+out/
+*.class
+
+# Generated reports (Stage 3+)
+reports/
+
+# Claude Code preview settings (local only)
+.claude/
+
+# IDE / OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
