@@ -126,7 +126,7 @@
       </section>`,
 
     results: () => `${head("03 · ANALYSIS", "Analysis <span class='hl'>report.</span>", "")}<p class="sub" id="sub"></p><div id="out"></div>`,
-    history: () => `${head("04 · LOG", "Revision <span class='hl'>log.</span>", "Read from this browser’s localStorage.")}<div id="out"></div>`,
+    history: () => `${head("04 · LOG", "Revision <span class='hl'>log.</span>", "Read from the shared MySQL history.")}<div id="out"></div>`,
 
     method: () => `
       ${head("05 · SPEC", "System <span class='hl'>spec.</span>", "What happens between pressing Compare and seeing a number.")}
@@ -236,7 +236,7 @@
       const { rows, demo, error } = await PD.history();
       if (error) { out.innerHTML = `<p class="sub">${esc(error)}</p>`; return; }
       if (!rows.length) { out.innerHTML = `<p class="sub">Log is empty. <a href="compare.html">Run an analysis.</a></p>`; return; }
-      out.innerHTML = `<section class="card" data-reveal><span class="card-label">${demo ? "DEMO LOG — SERVER OFFLINE" : "LOG — browser localStorage"}</span>
+      out.innerHTML = `<section class="card" data-reveal><span class="card-label">${demo ? "DEMO LOG — SERVER OFFLINE" : "LOG — shared MySQL history"}</span>
         <div class="scroll"><table class="log"><tr><th>#</th><th>TIMESTAMP</th><th>DOCS</th><th>PEAK PAIR</th><th>PEAK</th><th>VERDICT</th><th>FILES</th></tr>
         ${rows.map((h, i) => `<tr><td>${String(rows.length - i).padStart(3, "0")}</td><td>${esc(h.date)}</td><td title="${esc(h.documentNames)}">${h.documentCount}</td><td>${esc(h.mostSimilarPair)}</td>
           <td><span class="mini"><i style="--w:${Math.min(h.highestSimilarity, 100)}%"></i></span>${h.highestSimilarity.toFixed(1)}%</td><td>${tag(h.verdict)}</td>

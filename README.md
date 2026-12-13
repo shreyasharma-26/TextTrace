@@ -16,6 +16,25 @@ generates a comparison report. It has a web page frontend and a Java backend
 Needs Java 17 or newer (tested with JDK 26). Stop the server with `Ctrl + C`.
 To use another port: `run-server.bat 8081`.
 
+### MySQL (shared history)
+
+The comparison history is stored in **MySQL** through **JDBC** and is shared by everyone using the same server (no login).
+The driver is included: `lib/mysql-connector-j-9.1.0.jar`.
+
+1. Install and start MySQL (e.g. MySQL Community Server or XAMPP).
+2. By default the server connects to `jdbc:mysql://localhost:3306/texttrace` as `root` with an empty password.
+   The `texttrace` database and the `comparison_history` table are created automatically.
+3. For other settings, set environment variables before starting the server:
+
+```
+set DB_URL=jdbc:mysql://localhost:3306/texttrace?createDatabaseIfNotExist=true
+set DB_USER=root
+set DB_PASSWORD=your_password
+run-server.bat
+```
+
+If MySQL is not running, comparisons still work; only the History page shows that the database is not connected.
+
 ## Features
 
 - Upload `.txt` files (drag and drop or browse), paste text, or load sample documents (2 to 10 documents)
@@ -26,7 +45,7 @@ To use another port: `run-server.bat 8081`.
 - Similarity matrix of every document against every other
 - Side-by-side view with copied text highlighted
 - Report saved as `.txt` and `.csv` and downloadable from the page
-- History of past comparisons saved in the browser's `localStorage` (no server storage)
+- Shared history of past comparisons, stored in MySQL with JDBC
 - Input validation with clear error messages; multithreaded server
 
 ## Stages
@@ -62,6 +81,9 @@ src/plagiarism/
     server/RequestParser.java                 splits the uploaded text into documents
     server/JsonBuilder.java                   turns results into JSON for the browser
     server/HttpUtil.java                      shared helpers: read request, send response
+    server/HistoryHandler.java                GET/DELETE /api/history -> shared history as JSON
+    db/DatabaseManager.java                   JDBC: opens MySQL connections, creates the table
+    db/HistoryDAO.java                        JDBC: INSERT / SELECT / DELETE history rows (PreparedStatement)
     app/Stage1Demo.java                       console demo for Stage 1
     app/Stage2Demo.java                       console demo for Stage 2
     app/Stage3Demo.java                       full pipeline in the console: compare + save reports
@@ -69,11 +91,12 @@ src/plagiarism/
 frontend/index.html, compare.html, results.html, history.html, method.html   the 5 pages
 frontend/style.css                            design of every page
 frontend/script.js                            builds each page and connects the buttons
-frontend/shared/core.js                       calls the Java API; keeps history in localStorage
+frontend/shared/core.js                       calls the Java API, including /api/history
 frontend/templates/                           5 alternative designs (same features)
 sample-docs/                                  three short test documents
 test-docs/                                    two long documents (partly copied essay)
 reports/                                      generated .txt / .csv reports (not in git)
+lib/                                          MySQL JDBC driver (mysql-connector-j)
 ```
 
 ## How the browser and Java talk
@@ -90,9 +113,11 @@ POST /api/compare                  --->   CompareHandler
                                    <---   200 OK  { "results": [...], "matrix": [...], ... }
 
 GET /api/download?name=report_...csv  --> DownloadHandler -> sends the file
+GET    /api/history  --> HistoryHandler -> HistoryDAO -> MySQL (newest 50 rows, JSON)
+DELETE /api/history  --> HistoryHandler -> clears the shared history
 ```
 
-History never reaches Java: after a comparison the browser saves a summary in `localStorage` (key `pd.history`).
+After each comparison, CompareHandler saves a summary row to MySQL (`comparison_history` table) using JDBC.
 
 Errors come back as JSON with a status code, e.g. `400 {"error":"At least 2 documents are needed, but got 1"}`.
 The page itself does no plagiarism calculations; all of that is done by the Java backend.
@@ -122,5 +147,6 @@ Verdict: 60% or more = HIGH plagiarism, 35-60% = MODERATE, 15-35% = LOW, below 1
 - Collections: `ArrayList`, `HashSet`, `LinkedHashSet`, `HashMap`, `TreeMap`, `Map.Entry`, `retainAll` / `addAll`, `Collections.reverse`
 - Comparators as lambdas, method references, sorting
 - Stream API: `stream()`, `mapToDouble`, `average`, `filter`, `count`, `limit`, `map`, `Collectors.joining`
+- JDBC: `DriverManager`, `Connection`, `PreparedStatement` (no SQL injection), `ResultSet`, `SQLException`, DAO pattern
 - Multithreading: thread pool of 4 threads, `synchronized` methods to avoid race conditions
 - Testing: hand-written test runner with 36 checks

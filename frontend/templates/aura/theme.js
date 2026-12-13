@@ -103,7 +103,7 @@
       </section>`,
 
     results: () => `${head("Step 2 of 2", "Your <span class='grad'>results.</span>", "")}<p class="lede center" id="lede"></p><div id="out"></div>`,
-    history: () => `${head("Saved in this browser", "Past <span class='grad'>checks.</span>", "Every comparison is kept in this browser’s localStorage, even after you close the tab.")}<div id="out" class="hist"></div>`,
+    history: () => `${head("Shared history", "Past <span class='grad'>checks.</span>", "Every comparison run on this server is saved in MySQL and shared by everyone.")}<div id="out" class="hist"></div>`,
 
     method: () => `
       ${head("Under the hood", "How it <span class='grad'>works.</span>", "Five calm steps, all done by the Java backend.")}

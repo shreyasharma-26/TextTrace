@@ -91,7 +91,7 @@
       </section>`,
 
     results: () => `${head("Results", "")}<div id="out"></div>`,
-    history: () => `${head("History", "Every comparison saved in this browser’s localStorage.")}<div id="out"></div>`,
+    history: () => `${head("History", "Every comparison run on this server, shared and stored in MySQL.")}<div id="out"></div>`,
 
     method: () => `
       ${head("How it works", "Six steps from raw text to a verdict, all inside the Java backend.")}
@@ -208,7 +208,7 @@
       const highs = rows.filter((h) => PD.level(h.verdict) === "high").length;
       out.innerHTML = `
         <section class="bento hist-top">
-          <div class="tile mint t-metric" data-reveal><p class="cap">Checks</p><b>${rows.length}</b><span>${demo ? "demo history (server offline)" : "saved in this browser"}</span></div>
+          <div class="tile mint t-metric" data-reveal><p class="cap">Checks</p><b>${rows.length}</b><span>${demo ? "demo history (server offline)" : "shared · MySQL"}</span></div>
           <div class="tile peach t-metric" data-reveal style="--d:60ms"><p class="cap">High verdicts</p><b>${highs}</b><span>60% or more</span></div>
           <div class="tile lilac t-metric" data-reveal style="--d:120ms"><p class="cap">Avg. peak</p><b data-count="${avg}">0</b><span>% highest similarity</span></div>
           <div class="tile t-spark" data-reveal style="--d:180ms"><p class="cap">Peak similarity, oldest → newest</p>

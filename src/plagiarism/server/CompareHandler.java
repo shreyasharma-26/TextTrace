@@ -7,6 +7,8 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 
 import plagiarism.core.PlagiarismChecker;
+import plagiarism.db.DatabaseManager;
+import plagiarism.db.HistoryDAO;
 import plagiarism.exception.InvalidDocumentException;
 import plagiarism.model.ComparisonResult;
 import plagiarism.model.Document;
@@ -22,8 +24,8 @@ import plagiarism.report.ReportWriter;
  *   3. build and save the report                (ReportGenerator, ReportWriter)
  *   4. send everything back as JSON             (JsonBuilder)
  *
- * The comparison HISTORY is not stored here: the browser keeps it in its own
- * localStorage after it receives this response.
+ * A summary of every comparison is also saved to the SHARED history
+ * in MySQL (HistoryDAO, JDBC), so everyone sees the same history list.
  *
  * It IMPLEMENTS the HttpHandler interface, so it must provide the handle() method.
  */
@@ -57,6 +59,15 @@ public class CompareHandler implements HttpHandler {
             String reportName = ReportWriter.createReportName() + "_" + requestNumber;
             ReportWriter.saveTextReport(reportText, reportName);
             ReportWriter.saveCsvReport(results, reportName);
+
+            // Saving history must never break the comparison itself
+            if (DatabaseManager.isAvailable()) {
+                try {
+                    HistoryDAO.save(reportName, documents, results);
+                } catch (Exception e) {
+                    System.out.println("[request " + requestNumber + "] history not saved: " + e.getMessage());
+                }
+            }
 
             String json = JsonBuilder.buildCompareResponse(documents, results, matrix, reportName, reportText);
             HttpUtil.sendJson(exchange, 200, json);

@@ -7,6 +7,8 @@ import java.util.concurrent.Executors;
 
 import com.sun.net.httpserver.HttpServer;
 
+import plagiarism.db.DatabaseManager;
+
 /**
  * STAGE 4 - the BACKEND web server. Start this class, then open
  *   http://localhost:8080
@@ -20,6 +22,7 @@ import com.sun.net.httpserver.HttpServer;
  *   /samples        StaticFileHandler  (sends the sample .txt documents)
  *   /api/compare    CompareHandler     (POST documents, get results as JSON)
  *   /api/download   DownloadHandler    (download a saved .txt / .csv report)
+ *   /api/history    HistoryHandler     (shared history from MySQL, via JDBC)
  *
  * MULTITHREADING: the server uses a pool of 4 threads, so up to 4 requests
  * can be handled at the SAME time (e.g. 4 students checking documents together).
@@ -68,10 +71,12 @@ public class PlagiarismServer {
             server.createContext("/samples", new StaticFileHandler("sample-docs", "/samples"));
             server.createContext("/api/compare", new CompareHandler());
             server.createContext("/api/download", new DownloadHandler());
+            server.createContext("/api/history", new HistoryHandler());
 
             ExecutorService threadPool = Executors.newFixedThreadPool(THREAD_COUNT);
             server.setExecutor(threadPool);
 
+            DatabaseManager.init(); // connect to MySQL and create the history table
             server.start();
 
             System.out.println("==================================================");

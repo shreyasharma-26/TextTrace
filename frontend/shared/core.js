@@ -4,7 +4,7 @@
    The templates only look different. They all use this file to:
      - keep the list of documents between pages (sessionStorage)
      - send documents to the Java server (POST /api/compare)
-     - keep the comparison history in the browser (localStorage)
+     - read the shared comparison history from the server (MySQL)
      - highlight copied phrases inside the original text
 
    If the Java server is not running, the Results page
@@ -16,8 +16,7 @@ const PD = (() => {
   const MAX_DOCS = 10;
   const MAX_FILE_SIZE = 1024 * 1024; // 1 MB, same as the Java side
   const SAMPLE_FILES = ["original.txt", "copied.txt", "different.txt"];
-  const KEYS = { docs: "pd.docs", result: "pd.result", history: "pd.history" };
-  const MAX_HISTORY = 50; // oldest entries are dropped after this
+  const KEYS = { docs: "pd.docs", result: "pd.result" };
 
   /* ---------- storage (falls back to memory if blocked) ---------- */
   const memory = {};
@@ -116,7 +115,6 @@ const PD = (() => {
     const texts = {};
     list.forEach((d) => (texts[d.name] = d.text));
     write(KEYS.result, { data, texts, demo: false });
-    saveHistory(data, list);
     return null;
   }
 
@@ -130,47 +128,32 @@ const PD = (() => {
     return result();
   }
 
-  /* ---------- history (localStorage) ----------
-     History lives ONLY in this browser, under the key "pd.history".
-     localStorage (unlike sessionStorage) survives closing the tab and
-     restarting the computer. The Java server stores nothing for it. */
-  function readHistory() {
+  /* ---------- history (shared, stored in MySQL by the Java server) ----------
+     The server saves every comparison to the database (JDBC), so everyone
+     using this server sees the same history. GET /api/history reads it. */
+  async function history() {
+    let response;
     try {
-      const rows = JSON.parse(localStorage.getItem(KEYS.history) || "[]");
-      return Array.isArray(rows) ? rows : [];
+      response = await fetch("/api/history", { cache: "no-store" });
     } catch (e) {
-      return memory[KEYS.history] || []; // storage blocked or damaged
+      return { rows: [], demo: false, error: "Could not reach the Java server. Start it with run-server.bat and reload." };
+    }
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) return { rows: [], demo: false, error: data.error || "Could not load the history." };
+    return { rows: Array.isArray(data.rows) ? data.rows : [], demo: false, error: null };
+  }
+
+  // Clears the SHARED history for everyone. Returns an error message or null.
+  async function clearHistory() {
+    try {
+      const response = await fetch("/api/history", { method: "DELETE" });
+      if (response.ok) return null;
+      const data = await response.json().catch(() => ({}));
+      return data.error || "Could not clear the history.";
+    } catch (e) {
+      return "Could not reach the Java server.";
     }
   }
-
-  function writeHistory(rows) {
-    memory[KEYS.history] = rows;
-    try { localStorage.setItem(KEYS.history, JSON.stringify(rows)); } catch (e) { /* memory only */ }
-  }
-
-  // One short summary per comparison, newest first
-  function saveHistory(data, list) {
-    const top = data.results[0]; // results come sorted, most similar first
-    const pad = (n) => String(n).padStart(2, "0");
-    const d = new Date();
-    const entry = {
-      date: `${pad(d.getDate())}-${pad(d.getMonth() + 1)}-${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`,
-      reportName: data.reportName,
-      documentCount: list.length,
-      documentNames: list.map((doc) => doc.name).join(" | "),
-      mostSimilarPair: `${top.documentA} vs ${top.documentB}`,
-      highestSimilarity: top.overall,
-      verdict: top.verdict,
-    };
-    writeHistory([entry, ...readHistory()].slice(0, MAX_HISTORY));
-  }
-
-  // Kept async so the pages can use it the same way as before
-  async function history() {
-    return { rows: readHistory(), demo: false, error: null };
-  }
-
-  function clearHistory() { writeHistory([]); }
 
   /* ---------- highlighting copied phrases ----------
      Phrases come back normalized ("heat from the sun"), the text may say

@@ -110,7 +110,7 @@
       <section class="page-head">
         ${kicker("04", "Archive")}
         <h1 data-reveal>Past <em>exhibitions.</em></h1>
-        <p class="lede" data-reveal>Every comparison saved in this browser (<code>localStorage</code>).</p>
+        <p class="lede" data-reveal>Every comparison run on this server, shared by everyone (stored in MySQL).</p>
       </section>
       <div id="out" class="archive"></div>`,
 

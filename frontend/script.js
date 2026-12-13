@@ -271,9 +271,9 @@
      ============================================================ */
   const after = {
     home: () => {
-      // Real number from this browser's history (localStorage)
+      // Real number from the shared history (MySQL on the server)
       PD.history().then(({ rows }) => {
-        if (rows.length) $("#usage").innerHTML = `<span class="pill-ic">${ICON.logo}</span>${rows.length} comparison${rows.length > 1 ? "s" : ""} run in this browser`;
+        if (rows.length) $("#usage").innerHTML = `<span class="pill-ic">${ICON.logo}</span>${rows.length} comparison${rows.length > 1 ? "s" : ""} run on this server`;
       });
     },
 
@@ -364,11 +364,12 @@
     history: async () => {
       const out = $("#out");
       out.innerHTML = `<p class="muted center">Loading history…</p>`;
-      const { rows } = await PD.history();
-      if (!rows.length) { out.innerHTML = `<section class="card empty-state"><h2>No comparisons yet</h2><p>Checks you run in this browser will appear here.</p><div class="cta"><a class="btn orange" href="compare.html">Start one</a></div></section>`; return; }
+      const { rows, error } = await PD.history();
+      if (error) { out.innerHTML = `<p class="muted center">${esc(error)}</p>`; return; }
+      if (!rows.length) { out.innerHTML = `<section class="card empty-state"><h2>No comparisons yet</h2><p>Checks run by anyone on this server will appear here.</p><div class="cta"><a class="btn orange" href="compare.html">Start one</a></div></section>`; return; }
       const highs = rows.filter((h) => PD.level(h.verdict) === "high").length;
       out.innerHTML = `
-        <div class="hist-bar"><p class="muted">Stored in this browser only · newest first · last ${rows.length} of max 50</p><button class="btn outline sm" id="clearHist">Clear history</button></div>
+        <div class="hist-bar"><p class="muted">Shared history · stored in MySQL · newest first · last ${rows.length} of max 50</p><button class="btn outline sm" id="clearHist">Clear history</button></div>
         <section class="stats three">
           <div class="stat card" data-reveal><span>Comparisons</span><b>${rows.length}</b></div>
           <div class="stat card" data-reveal style="--d:70ms"><span>High verdicts</span><b>${highs}</b><small>60% or more</small></div>
@@ -387,8 +388,8 @@
             </tr>`).join("")}
           </table></div>
         </section>`;
-      $("#clearHist").onclick = () => {
-        if (confirm("Delete all comparison history from this browser? This cannot be undone.")) { PD.clearHistory(); after.history(); }
+      $("#clearHist").onclick = async () => {
+        if (confirm("Delete the shared comparison history for everyone? This cannot be undone.")) { const err = await PD.clearHistory(); if (err) alert(err); after.history(); }
       };
       PD.reveal(out);
     },
