@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 
 import plagiarism.model.ComparisonResult;
 import plagiarism.model.Document;
-
+//hello
 /**
  * DAO = "Data Access Object": the ONLY class that runs SQL on the history table.
  *
